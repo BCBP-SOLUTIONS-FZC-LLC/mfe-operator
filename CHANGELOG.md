@@ -12,6 +12,10 @@ All notable changes to this remote are documented here. The format follows [Keep
 - `scripts/mock-operator-api.mjs`, `public/config/runtime.json` (image default), `config/runtime.local.json` (dev).
 - `docs/handoff/` (drafts for web-shell and the platform), LLD v0.2 §19 (as built), `ARCHITECTURE.md`.
 
+### Changed
+
+- When the shell draws its own frame in the operator deployment (`html[data-shell-frame="operator"]`), the console draws only the page and the environment badge. web-shell v0.6.0 (#104) sets that attribute and draws the sidebar (Tenants, Ownerless, Departments, Plans) and top bar; its paths match this remote's routes. Needs web-shell v0.6.0 for the frame; an older shell still works, the console draws its own.
+
 ### Fixed
 
 - `429` answers now say "Too many requests" and show the wait from `Retry-After` (LLD §11).

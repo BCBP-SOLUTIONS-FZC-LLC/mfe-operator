@@ -17,11 +17,11 @@
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
-      "redirectUris": ["http://localhost:5001/auth/callback"],
-      "webOrigins": ["http://localhost:5001"],
+      "redirectUris": ["http://localhost:5001/auth/callback", "http://localhost:5101/auth/callback"],
+      "webOrigins": ["http://localhost:5001", "http://localhost:5101"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:5001/"
+        "post.logout.redirect.uris": "http://localhost:5001/##http://localhost:5101/"
       }
     }
   ],

@@ -20,6 +20,6 @@ The contract, in full, is `docs/lld/mfe-operator-lld.md` §4:
 
 | mfe-operator | Container / manifest key | Platform packages | Needs web-shell |
 |---|---|---|---|
-| *next* (`main`) | `operator` | `1.0.0-alpha.11` | on alpha.11, operator deployment, with the `/operator/*` route |
+| *next* (`main`) | `operator` | `1.0.0-alpha.11` | v0.6.0 or later (alpha.11, operator deployment, the `/operator/*` route and the shell frame); earlier alpha.11 shells work but show the console's own header |
 
 See [CHANGELOG.md](CHANGELOG.md) for what each release changed.
