@@ -11,3 +11,27 @@ Module Federation remote `operator`, mounted by web-shell's operator deployment 
 - Browsers (Chromium, Firefox, WebKit under CSP and Trusted Types, axe): `npx playwright install chromium firefox webkit`, then `npm run test:browser`.
 - Image smoke: `docker run -d --rm -p 127.0.0.1:18080:8080 <image>`, then `SMOKE_BASE_URL=http://127.0.0.1:18080 npm run test:smoke` ([test/smoke/README.md](test/smoke/README.md)).
 - Contract: [VERSIONING.md](VERSIONING.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+
+## Local stack (Docker)
+
+`docker-compose.yml` runs what the console needs from public or already-pulled images, with no GitHub Packages token:
+
+| Service | Image | Port | Why |
+|---|---|---|---|
+| `keycloak` | `quay.io/keycloak/keycloak:26.8.1` | 8080 (health on 9000) | The `bcbp-platform` realm with client `platform-web` (public, PKCE S256) and one operator, `ada.lovelace@example.com` / `operator` (`dev/keycloak/import/`). OTP is not enforced locally |
+| `mock-api` | `node:26-alpine` | 5019 | Stands in for the gateway and the IAM operator routes (`scripts/mock-operator-api.mjs`) |
+| `postgres`, `valkey` | `postgres:18-alpine`, `valkey/valkey:8-alpine` | none | Backing stores for the IAM services below |
+| `openbao` | `openbao/openbao:latest` | 8200 | Dev mode (in memory, root token `root`). Reachable, but the provisioner cannot log in to it (see below) |
+| `catalog` | `ghcr.io/bcbp-solutions-fzc-llc/iam-catalog-admin:sha-5db53b6` (amd64) | none | The real Catalog Admin service; org-membership requires it |
+| `org-membership-migrate`, `org-membership` | `ghcr.io/bcbp-solutions-fzc-llc/iam-org-membership:main` (amd64) | 8083 | Migrates, then serves; `/readyz` is `ready`. The operator routes O-8, O-9, O-10 are on IAM's unpushed branches, so this `main` image may not have them |
+| `keycloak-init` | the Keycloak image | none | One-shot: creates the master-realm client `realm-provisioner` the provisioner logs in with (development secret) |
+| `realm-provisioner` | `ghcr.io/bcbp-solutions-fzc-llc/iam-realm-provisioner:main` (amd64) | 8082 | Runs and migrates; `/healthz` is 200 and its Keycloak check is `ok`. `/readyz` stays 503: it logs in to OpenBao only with Kubernetes auth, which Docker cannot provide. Not used by the console |
+| `operator-remote` | `nginxinc/nginx-unprivileged:1.31-alpine` | 5009 | The built remote (`dist/`) behind the image's nginx config |
+
+```bash
+npm run build
+docker compose up -d
+(cd ../web-shell && DEV_OPERATOR=1 DEV_API_URL=http://localhost:5019 npm run dev)   # web-shell runs on the host
+```
+
+Then open http://localhost:5001 and sign in. Ports clash with other projects: web-shell's own `keycloak:dev` also uses 8080 (stop it first, the shell's operator config expects the IdP there), and 5009 may be taken. `KEYCLOAK_PORT`, `MOCK_API_PORT` and `OPERATOR_PORT` override them, but web-shell's operator config allows only `http://localhost:5009` and `http://localhost:8080`.

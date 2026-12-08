@@ -717,7 +717,7 @@ Coverage gate: 98.7 % statements, 96.3 % branches. Bundle (gzip): `remoteEntry.j
 | # | Status |
 |---|---|
 | 1 | Open. Nothing real can be called until OP-G2. |
-| 2, 3 | Built to the §6.2 shapes; O-7 and CAT-4 are in the Swagger files and pinned. O-4, O-8, O-9, O-10 and CAT-6a are in neither file: unconfirmed, tested as such. |
+| 2, 3 | Built to the §6.2 shapes; O-7 and CAT-4 are in the Swagger files and pinned. O-8, O-9, O-10 and CAT-6a are stated in IAM's reply (Q7 to Q9, Q12) as built on local branches, but are in neither Swagger file, so the tests still call them "unconfirmed" until IAM publishes them. |
 | 4 | Plan fields follow `iam-catalog-admin.yaml`; `feature_set` is shown, not edited. |
 | 5 | Open, and the console depends on it. The save sends the complete set of overrides, leaving out each flag set to "Plan default", so it relies on **omitting a key clearing its override** (O-4 does not say). A non-allow-listed key is shown read-only and never sent. |
 | 6, 12 | Unchanged: members are shown by user ID, tenants are found by `?slug=`. |
@@ -726,4 +726,4 @@ Coverage gate: 98.7 % statements, 96.3 % branches. Bundle (gzip): `remoteEntry.j
 | 13 | Status and plan are shown as sent; the filters take the plan list from CAT-4 and fall back to free text when it cannot be loaded. |
 | 14 | Done by this section. |
 
-New: **O-4 has no documented 409.** The flag save uses `record_version` and handles a 409 as a lost race, but the contract does not say IAM sends one, nor where the version comes from beyond O-9's response. Until confirmed, a stale flag write may be accepted silently.
+Correction to an earlier note: O-4 **does** answer a stale version with `409 optimistic_lock_conflict`, and the version comes from O-9 (IAM reply of 2026-12-04, Q8 and Q10), so the lost-race handling is on a stated contract. What stays open is only that IAM's code is on local branches, not pushed, reviewed or deployed (item 15).

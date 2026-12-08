@@ -1,0 +1,40 @@
+{
+  "realm": "bcbp-platform",
+  "displayName": "BCBP platform (local development)",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": { "realm": [{ "name": "platform_operator", "description": "A vendor operator of the platform" }] },
+  "clients": [
+    {
+      "clientId": "platform-web",
+      "name": "Platform operator console",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:5001/auth/callback"],
+      "webOrigins": ["http://localhost:5001"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5001/"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "ada.lovelace@example.com",
+      "email": "ada.lovelace@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Ada",
+      "lastName": "Lovelace",
+      "credentials": [{ "type": "password", "value": "operator", "temporary": false }],
+      "realmRoles": ["platform_operator"]
+    }
+  ]
+}
