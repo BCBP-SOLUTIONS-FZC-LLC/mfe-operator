@@ -1,0 +1,277 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.bcbp-html,
+.bcbp-body {
+  margin: 0;
+  min-height: 100%;
+  font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #1a1a2e;
+}
+
+.bcbp-body {
+  background: #030d1b url('../img/cityscape.jpg') center / cover no-repeat fixed;
+}
+
+.bcbp-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem 2.5rem;
+  gap: 1.25rem;
+}
+
+.bcbp-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bcbp-brand-mark {
+  width: auto;
+  height: 80px;
+  object-fit: contain;
+}
+
+.bcbp-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.bcbp-brand-name {
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #111827;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
+}
+
+.bcbp-brand-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: #7c3aed;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+
+.bcbp-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  /* Frosted glass in the theme's own colours: the Sign In button's gradient (#ff2d9a, #7c3aed, #6366f1) at 65%
+     opacity over a blur of the picture behind, which shows through it, softened. A soft dark shadow behind the
+     text carries it over the bright parts of the picture. */
+  background: linear-gradient(145deg, rgba(255, 45, 154, 0.65) 0%, rgba(124, 58, 237, 0.65) 55%, rgba(99, 102, 241, 0.65) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  backdrop-filter: blur(16px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 20px;
+  padding: 1.65rem 1.75rem 1.5rem;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.25);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(15, 23, 42, 0.55), 0 0 12px rgba(15, 23, 42, 0.35);
+}
+
+.bcbp-title {
+  margin: 0 0 1.25rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.bcbp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.bcbp-field {
+  margin-bottom: 1rem;
+}
+
+.bcbp-field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.bcbp-field input[type='text'],
+.bcbp-field input[type='password'] {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.875rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.bcbp-field input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* The browser's autofill paints its own filled field (a dark or yellow one, for a saved password): keep the
+   field's glass by holding the autofill colour back indefinitely, and keep the text white. */
+.bcbp-field input:-webkit-autofill,
+.bcbp-field input:-webkit-autofill:hover,
+.bcbp-field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+
+.bcbp-field input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+}
+
+.bcbp-field-error {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: #fff;
+}
+
+.bcbp-password-wrap {
+  position: relative;
+}
+
+.bcbp-password-wrap input {
+  padding-right: 2.5rem;
+}
+
+.bcbp-password-toggle {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  padding: 0.25rem;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 0;
+}
+
+.bcbp-password-toggle:hover {
+  color: #fff;
+}
+
+.bcbp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.15rem;
+  font-size: 0.8rem;
+}
+
+.bcbp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+  user-select: none;
+}
+
+.bcbp-check input {
+  width: 0.9rem;
+  height: 0.9rem;
+  accent-color: #ff2d9a;
+}
+
+.bcbp-link {
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.bcbp-link:hover {
+  text-decoration: underline;
+}
+
+.bcbp-submit {
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  padding: 0.65rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, #ff2d9a 0%, #7c3aed 55%, #6366f1 100%);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.bcbp-submit:hover {
+  background: linear-gradient(90deg, #6366f1 0%, #7c3aed 55%,  #ff2d9a 100%);
+}
+
+.bcbp-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.bcbp-register {
+  margin-top: 1.25rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.bcbp-register .bcbp-link {
+  margin-left: 0.25rem;
+}
+
+.bcbp-muted {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.bcbp-alert {
+  margin-bottom: 1rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+.bcbp-alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.bcbp-alert-warning {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.bcbp-alert-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.bcbp-alert-info {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+}
+
+/* Hide default Keycloak chrome when parent styles leak */
+#kc-header,
+#kc-header-wrapper,
+.login-pf-header {
+  display: none !important;
+}

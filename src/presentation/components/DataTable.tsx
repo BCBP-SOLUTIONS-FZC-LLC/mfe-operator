@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { table, tableWrap, td, tdMessage, th, tr } from '../theme/styles'
 
 export interface Column<R> {
   readonly key: string
@@ -16,15 +17,20 @@ interface Props<R> {
 
 /** A real table with a caption and column headers; the empty message replaces the body. */
 export default function DataTable<R>({ caption, columns, rows, rowKey, empty }: Props<R>) {
-  if (rows.length === 0) return <p role="status">{empty}</p>
+  if (rows.length === 0)
+    return (
+      <p role="status" className={`${tableWrap} ${tdMessage}`}>
+        {empty}
+      </p>
+    )
   return (
-    <div className="overflow-x-auto">
-      <table className="table">
+    <div className={tableWrap}>
+      <table className={table}>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col">
+              <th key={c.key} scope="col" className={th}>
                 {c.header}
               </th>
             ))}
@@ -32,9 +38,9 @@ export default function DataTable<R>({ caption, columns, rows, rowKey, empty }: 
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={rowKey(r)}>
+            <tr key={rowKey(r)} className={tr}>
               {columns.map((c) => (
-                <td key={c.key}>{c.render(r)}</td>
+                <td key={c.key} className={td}>{c.render(r)}</td>
               ))}
             </tr>
           ))}

@@ -16,6 +16,7 @@ import ConfirmDialog from './ConfirmDialog'
 import ConflictDialog from './ConflictDialog'
 import ProblemPanel from './ProblemPanel'
 import { codeLabel } from './codeLabel'
+import { btnOutline, btnPrimary, card, input, sectionTitle } from '../theme/styles'
 
 type Values = Record<string, PlanValue | null>
 
@@ -134,7 +135,7 @@ function Card({ cardKey, planCode, title, fields, live, inherited, action, plan,
     if (f.type === 'bool') return <input id={idOf(f.key)} type="checkbox" className="checkbox" checked={v === true} disabled={!canManage} onChange={(e) => set(f.key, e.target.checked)} />
     if (f.type === 'enum')
       return (
-        <select id={idOf(f.key)} className="select select-bordered" value={String(v ?? '')} disabled={!canManage} onChange={(e) => set(f.key, e.target.value)}>
+        <select id={idOf(f.key)} className={input} value={String(v ?? '')} disabled={!canManage} onChange={(e) => set(f.key, e.target.value)}>
           {f.options?.map((o) => (
             <option key={o} value={o}>
               {codeLabel(t, 'plans.option', o)}
@@ -143,19 +144,19 @@ function Card({ cardKey, planCode, title, fields, live, inherited, action, plan,
         </select>
       )
     if (f.type === 'int')
-      return <input id={idOf(f.key)} type="number" inputMode="numeric" min={f.min} className="input input-bordered" value={v === null || v === undefined ? '' : String(v)} disabled={off} aria-invalid={fieldError === f.key} aria-describedby={fieldError === f.key ? `${idOf(f.key)}-error` : undefined} onChange={(e) => set(f.key, e.target.value === '' ? '' : Number(e.target.value))} />
-    return <input id={idOf(f.key)} className="input input-bordered" value={String(v ?? '')} disabled={!canManage} aria-invalid={fieldError === f.key} aria-describedby={fieldError === f.key ? `${idOf(f.key)}-error` : undefined} onChange={(e) => set(f.key, e.target.value)} />
+      return <input id={idOf(f.key)} type="number" inputMode="numeric" min={f.min} className={input} value={v === null || v === undefined ? '' : String(v)} disabled={off} aria-invalid={fieldError === f.key} aria-describedby={fieldError === f.key ? `${idOf(f.key)}-error` : undefined} onChange={(e) => set(f.key, e.target.value === '' ? '' : Number(e.target.value))} />
+    return <input id={idOf(f.key)} className={input} value={String(v ?? '')} disabled={!canManage} aria-invalid={fieldError === f.key} aria-describedby={fieldError === f.key ? `${idOf(f.key)}-error` : undefined} onChange={(e) => set(f.key, e.target.value)} />
   }
 
   return (
-    <section className="rounded border border-base-300 p-4" aria-labelledby={`${planCode}-${cardKey}-title`}>
-      <h2 id={`${planCode}-${cardKey}-title`} className="text-lg font-semibold">
+    <section className={`${card} p-4`} aria-labelledby={`${planCode}-${cardKey}-title`}>
+      <h2 id={`${planCode}-${cardKey}-title`} className={sectionTitle}>
         {title}
       </h2>
       {stale && (
         <div role="status" className="alert alert-warning my-3">
           <span>{t('flags.changedBanner')}</span>
-          <button type="button" className="btn btn-sm" onClick={reload}>
+          <button type="button" className={btnOutline} onClick={reload}>
             {t('flags.reload')}
           </button>
         </div>
@@ -190,7 +191,7 @@ function Card({ cardKey, planCode, title, fields, live, inherited, action, plan,
           </div>
         ))}
         <div>
-          <button type="button" className="btn btn-primary" disabled={!canSave} onClick={() => (guard.stepUpNeeded ? void guard.submit(draft) : setConfirming(true))}>
+          <button type="button" className={btnPrimary} disabled={!canSave} onClick={() => (guard.stepUpNeeded ? void guard.submit(draft) : setConfirming(true))}>
             {t('plans.save')}
           </button>
         </div>

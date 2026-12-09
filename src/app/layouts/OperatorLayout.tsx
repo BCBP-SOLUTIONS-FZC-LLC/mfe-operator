@@ -16,6 +16,9 @@ const SECTIONS = [
   { to: 'plans', key: 'nav.plans' },
 ] as const
 
+/** The page area as mfe-dashboard draws it inside the shell: the canvas, 16px (24px from md) of padding, Inter. */
+const PAGE = 'min-h-[calc(100dvh-var(--shell-header-height,0px))] bg-aura-canvas p-4 font-sans text-aura-text md:p-6'
+
 /** The shell sets this on <html> in the operator deployment when it draws the sidebar and the top bar. */
 const shellDrawsFrame = () => document.documentElement.dataset['shellFrame'] === 'operator'
 
@@ -28,16 +31,19 @@ export default function OperatorLayout() {
   if (shellDrawsFrame()) {
     const environment = tryGetConfig()?.environment
     return (
-      <div className="min-h-dvh">
+      <div className={PAGE}>
         <a href="#main" className="sr-only focus:not-sr-only">
           {t('frame.skip')}
         </a>
-        <main id="main" className="flex-1 p-4">
-          {environment && (
-            <div className="mb-2 flex justify-end">
-              <EnvironmentBadge name={environment} />
-            </div>
-          )}
+        {/* A chip in the viewport's bottom corner, not a row or a corner of the page: the title then sits under the
+            shell's bar at the page padding, as mfe-dashboard's does, and nothing covers the page's own controls
+            (the Filters button is in the top corner). */}
+        {environment && (
+          <div className="pointer-events-none fixed bottom-3 end-3 z-30">
+            <EnvironmentBadge name={environment} />
+          </div>
+        )}
+        <main id="main" className="min-w-0">
           <Outlet />
         </main>
       </div>
@@ -75,7 +81,7 @@ export default function OperatorLayout() {
             ))}
           </ul>
         </nav>
-        <main id="main" className="flex-1 p-4">
+        <main id="main" className={`${PAGE} min-w-0 flex-1`}>
           <Outlet />
         </main>
       </div>

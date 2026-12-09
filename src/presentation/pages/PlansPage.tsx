@@ -7,6 +7,7 @@ import DataTable, { type Column } from '../components/DataTable'
 import ProblemPanel from '../components/ProblemPanel'
 import { codeLabel } from '../components/codeLabel'
 import { usePlans } from '../features/usePlans'
+import { pageSubtitle, pageTitle } from '../theme/styles'
 
 export default function PlansPage() {
   const t = useT(APP_ID)
@@ -27,8 +28,11 @@ export default function PlansPage() {
   ]
   return (
     <section>
-      <h1 className="text-xl font-semibold">{t('page.plans.title')}</h1>
-      <div className="mt-4" aria-busy={plans.isPending}>
+      <div className="mb-6">
+        <h1 className={pageTitle}>{t('page.plans.title')}</h1>
+        <p className={pageSubtitle}>{t('page.plans.subtitle')}</p>
+      </div>
+      <div aria-busy={plans.isPending}>
         {plans.isPending && <p role="status">{t('common.loading')}</p>}
         {plans.isError && <ProblemPanel error={plans.error} onRetry={() => void plans.refetch()} />}
         {plans.data && <DataTable caption={t('page.plans.title')} columns={columns} rows={plans.data} rowKey={(p) => p.code} empty={t('plans.empty')} />}

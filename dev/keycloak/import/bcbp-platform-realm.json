@@ -2,6 +2,7 @@
   "realm": "bcbp-platform",
   "displayName": "BCBP platform (local development)",
   "enabled": true,
+  "loginTheme": "bcbp",
   "sslRequired": "none",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
@@ -33,6 +34,16 @@
       "enabled": true,
       "firstName": "Ada",
       "lastName": "Lovelace",
+      "credentials": [{ "type": "password", "value": "operator", "temporary": false }],
+      "realmRoles": ["platform_operator"]
+    },
+    {
+      "username": "operator@bcbpsolutions.com",
+      "email": "operator@bcbpsolutions.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Platform",
+      "lastName": "Operator",
       "credentials": [{ "type": "password", "value": "operator", "temporary": false }],
       "realmRoles": ["platform_operator"]
     }

@@ -1,6 +1,7 @@
 import { useT } from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
 import { APP_ID } from '../../shared/constants/app'
 import { useServices } from '../features/services'
+import { btnOutline } from '../theme/styles'
 
 interface Props {
   error: unknown
@@ -22,12 +23,12 @@ export default function ProblemPanel({ error, onRetry }: Props) {
       {trace && <p className="text-sm">{t('problem.trace', { trace })}</p>}
       <div className="flex gap-2">
         {onRetry && (
-          <button type="button" className="btn btn-sm" onClick={onRetry}>
+          <button type="button" className={btnOutline} onClick={onRetry}>
             {t('common.retry')}
           </button>
         )}
         {trace && (
-          <button type="button" className="btn btn-sm btn-ghost" onClick={() => void navigator.clipboard?.writeText(trace)}>
+          <button type="button" className={btnOutline} onClick={() => void navigator.clipboard?.writeText(trace)}>
             {t('problem.copyDetails')}
           </button>
         )}

@@ -1,6 +1,7 @@
 import { useT } from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
 import { APP_ID } from '../../shared/constants/app'
 import Modal from './Modal'
+import { btnOutline, btnPrimary } from '../theme/styles'
 
 export interface ConflictRow {
   readonly key: string
@@ -26,10 +27,10 @@ export default function ConflictDialog({ open, rows, onKeep, onDiscard }: Props)
       onCancel={onDiscard}
       actions={
         <>
-          <button type="button" className="btn" onClick={onDiscard}>
+          <button type="button" className={btnOutline} onClick={onDiscard}>
             {t('conflict.discard')}
           </button>
-          <button type="button" className="btn btn-primary" onClick={onKeep}>
+          <button type="button" className={btnPrimary} onClick={onKeep}>
             {t('conflict.keep')}
           </button>
         </>

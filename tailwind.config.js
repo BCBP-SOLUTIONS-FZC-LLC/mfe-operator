@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Geist Variable"', '"Inter Variable"', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Inter Variable"', 'system-ui', '-apple-system', 'sans-serif'],
       },
       colors: {
         brand: {
@@ -38,8 +38,8 @@ export default {
       boxShadow: {
         'login-card': '0 16px 48px rgba(0, 0, 0, 0.2), 0 4px 14px rgba(0, 0, 0, 0.08)',
         'login-btn': '0 4px 16px rgba(217, 38, 114, 0.38)',
-        // The product reference's card shadow (pre-admin logistics dashboard): soft, indigo-tinted, no border.
-        dash: '0 10px 30px rgba(30, 27, 75, 0.06), 0 2px 6px rgba(30, 27, 75, 0.04)',
+        // The card's shadow, as mfe-dashboard's: a hairline that follows the theme's shadow colour.
+        dash: '0 1px 3px var(--aura-shadow)',
       },
     },
   },

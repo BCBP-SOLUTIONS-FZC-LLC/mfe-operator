@@ -15,6 +15,7 @@ import ProblemPanel from '../components/ProblemPanel'
 import { useDepartmentCache, useDepartments } from '../features/useDepartments'
 import { useServices } from '../features/services'
 import { useGuardedMutation } from '../features/useGuardedMutation'
+import { btnOutline, btnPrimary, input, pageSubtitle, pageTitle } from '../theme/styles'
 
 export type DeptCommand =
   | { readonly kind: 'create'; readonly code: string; readonly name: string }
@@ -128,15 +129,15 @@ function DepartmentsView({ restored }: { restored: DeptCommand | undefined }) {
       render: (d) =>
         d.isSystem || !canManage ? null : (
           <span className="flex gap-2">
-            <button type="button" className="btn btn-sm" onClick={() => open({ kind: 'rename', id: d.id, name: d.name })}>
+            <button type="button" className={btnOutline} onClick={() => open({ kind: 'rename', id: d.id, name: d.name })}>
               {t('departments.rename', { name: d.name })}
             </button>
             {d.isActive ? (
-              <button type="button" className="btn btn-sm" onClick={() => open({ kind: 'retire', id: d.id })}>
+              <button type="button" className={btnOutline} onClick={() => open({ kind: 'retire', id: d.id })}>
                 {t('departments.retire', { name: d.name })}
               </button>
             ) : (
-              <button type="button" className="btn btn-sm" onClick={() => open({ kind: 'restore', id: d.id })}>
+              <button type="button" className={btnOutline} onClick={() => open({ kind: 'restore', id: d.id })}>
                 {t('departments.restore', { name: d.name })}
               </button>
             )}
@@ -156,17 +157,19 @@ function DepartmentsView({ restored }: { restored: DeptCommand | undefined }) {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold">{t('page.departments.title')}</h1>
-      <p className="mt-1 text-sm">{t('departments.note')}</p>
+      <div className="mb-6">
+        <h1 className={pageTitle}>{t('page.departments.title')}</h1>
+        <p className={pageSubtitle}>{t('departments.note')}</p>
+      </div>
       {!canManage && <p role="status">{t('departments.readOnly')}</p>}
       {guard.offline && <p role="status">{t('common.offline')}</p>}
-      <div className="mt-4 flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <label className="flex items-center gap-2">
           <input type="checkbox" className="checkbox" checked={activeOnly} onChange={(e) => setActiveOnly(e.target.checked)} />
           {t('departments.activeOnly')}
         </label>
         {canManage && (
-          <button type="button" className="btn btn-primary" disabled={guard.offline} onClick={() => open({ kind: 'create', code: '', name: '' })}>
+          <button type="button" className={btnPrimary} disabled={guard.offline} onClick={() => open({ kind: 'create', code: '', name: '' })}>
             {t('departments.create')}
           </button>
         )}
@@ -199,7 +202,7 @@ function DepartmentsView({ restored }: { restored: DeptCommand | undefined }) {
             <div className="flex flex-col">
               <label className="flex flex-col">
                 {t('departments.col.code')}
-                <input className="input input-bordered" value={dialog.code} aria-invalid={duplicate} aria-describedby={duplicate ? 'dept-code-error' : undefined} onChange={(e) => setDialog({ ...dialog, code: e.target.value })} />
+                <input className={input} value={dialog.code} aria-invalid={duplicate} aria-describedby={duplicate ? 'dept-code-error' : undefined} onChange={(e) => setDialog({ ...dialog, code: e.target.value })} />
               </label>
               {duplicate && (
                 <span id="dept-code-error" role="alert" className="text-error">
@@ -209,7 +212,7 @@ function DepartmentsView({ restored }: { restored: DeptCommand | undefined }) {
             </div>
             <label className="flex flex-col">
               {t('departments.col.name')}
-              <input className="input input-bordered" value={dialog.name} onChange={(e) => setDialog({ ...dialog, name: e.target.value })} />
+              <input className={input} value={dialog.name} onChange={(e) => setDialog({ ...dialog, name: e.target.value })} />
             </label>
             {failed !== undefined && !duplicate && <ProblemPanel error={failed} />}
           </form>
@@ -229,7 +232,7 @@ function DepartmentsView({ restored }: { restored: DeptCommand | undefined }) {
           <form className="flex flex-col gap-3" onSubmit={(e) => e.preventDefault()}>
             <label className="flex flex-col">
               {t('departments.col.name')}
-              <input className="input input-bordered" value={dialog.name} onChange={(e) => setDialog({ ...dialog, name: e.target.value })} />
+              <input className={input} value={dialog.name} onChange={(e) => setDialog({ ...dialog, name: e.target.value })} />
             </label>
             {failed !== undefined && <ProblemPanel error={failed} />}
           </form>

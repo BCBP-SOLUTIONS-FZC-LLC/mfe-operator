@@ -17,6 +17,7 @@ import { useServices } from '../features/services'
 import { useGuardedMutation } from '../features/useGuardedMutation'
 import { useRememberFlags, useTenantFlags } from '../features/useTenantFlags'
 import type { TenantContext } from './TenantPage'
+import { btnOutline, btnPrimary, card, sectionTitle } from '../theme/styles'
 
 type Choices = Record<string, FlagChoice>
 const choicesOf = (flags: FlagOverrides['flags']): Choices => Object.fromEntries(FLAG_KEYS.map((k) => [k, choiceOf(flags[k])]))
@@ -128,7 +129,7 @@ function FlagsForm({ tenantId, tenant, live, restored }: FormProps) {
   }
 
   return (
-    <div>
+    <div className={`${card} p-4`}>
       {base.updatedAt && (
         <p>
           {t('flags.updated')}: <LocalTime value={base.updatedAt} />
@@ -139,7 +140,7 @@ function FlagsForm({ tenantId, tenant, live, restored }: FormProps) {
       {stale && (
         <div role="status" className="alert alert-warning my-3">
           <span>{t('flags.changedBanner')}</span>
-          <button type="button" className="btn btn-sm" onClick={reload}>
+          <button type="button" className={btnOutline} onClick={reload}>
             {t('flags.reload')}
           </button>
         </div>
@@ -161,7 +162,7 @@ function FlagsForm({ tenantId, tenant, live, restored }: FormProps) {
         <div>
           <button
             type="button"
-            className="btn btn-primary"
+            className={btnPrimary}
             disabled={!canSave}
             onClick={() => (guard.stepUpNeeded ? void guard.submit(choices) : setConfirming(true))}
           >
@@ -172,7 +173,7 @@ function FlagsForm({ tenantId, tenant, live, restored }: FormProps) {
 
       {extraKeys.length > 0 && (
         <section className="mt-6">
-          <h2 className="font-semibold">{t('flags.other')}</h2>
+          <h2 className={sectionTitle}>{t('flags.other')}</h2>
           <p className="text-sm">{t('flags.otherNote')}</p>
           <dl>
             {extraKeys.map((k) => (

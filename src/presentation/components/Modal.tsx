@@ -1,6 +1,7 @@
 // A native <dialog> opened modally: the browser traps focus inside it and makes the page behind inert.
 // Focus returns to the control that opened it (LLD §12). Escape cancels.
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { sectionTitle } from '../theme/styles'
 
 interface Props {
   open: boolean
@@ -29,7 +30,7 @@ export default function Modal({ open, title, children, actions, onCancel }: Prop
     <dialog ref={ref} className="modal" aria-labelledby={titleId} onCancel={(e) => (e.preventDefault(), onCancel())}>
       {open && (
         <div className="modal-box">
-          <h2 id={titleId} className="text-lg font-semibold">
+          <h2 id={titleId} className={sectionTitle}>
             {title}
           </h2>
           <div className="mt-3">{children}</div>

@@ -71,13 +71,17 @@ describe('tenant directory', () => {
     expect(await screen.findByRole('link', { name: 'Bulk Tenant 20' }, wait)).toBeInTheDocument()
     expect(calls(/cursor=/)).toHaveLength(1)
 
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     fireEvent.change(screen.getByLabelText('Search by name or slug'), { target: { value: 'globex' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
     expect(await screen.findByRole('link', { name: 'Globex' }, wait)).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole('link', { name: 'Acme Ltd' })).toBeNull(), wait)
     expect(calls(/q=globex/).length).toBeGreaterThan(0)
 
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     fireEvent.change(screen.getByLabelText('Search by name or slug'), { target: { value: '' } })
     fireEvent.click(screen.getByLabelText('Ownerless only'))
+    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
     expect(await screen.findByRole('link', { name: 'Initech' }, wait)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Acme Ltd' })).toBeNull()
     expect(calls(/ownerless=true/).length).toBeGreaterThan(0)

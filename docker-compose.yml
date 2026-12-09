@@ -32,6 +32,8 @@ services:
       # The platform realm: client platform-web (public, PKCE S256) and one operator. Local only; OTP is not
       # enforced here, so step-up is not exercised for real (production requires OTP at every login).
       - ./dev/keycloak/import:/opt/keycloak/data/import:ro
+      # web-shell's sign-in theme (copied from web-shell/keycloak/themes/bcbp), so the operator realm looks the same.
+      - ./dev/keycloak/themes/bcbp:/opt/keycloak/themes/bcbp:ro
     restart: unless-stopped
     healthcheck:
       # The image has no curl, and health is on the management port 9000.

@@ -10,6 +10,7 @@ import ProblemPanel from '../components/ProblemPanel'
 import { codeLabel } from '../components/codeLabel'
 import { useServices } from '../features/services'
 import { usePlanCache, usePlans } from '../features/usePlans'
+import { pageSubtitle, pageTitle, sectionTitle } from '../theme/styles'
 
 const PROFILES: readonly TrialProfileKey[] = ['trial_specific', 'reduced_plan']
 
@@ -43,13 +44,16 @@ function PlanCards({ plan }: { plan: Plan }) {
   const featureSet = Object.entries(plan.featureSet)
   return (
     <section>
-      <h1 className="text-xl font-semibold">{t('plans.title', { name: codeLabel(t, 'plan', code) })}</h1>
-      <p className="mt-1">
-        <Link className="link" to="/operator/plans">
-          {t('plans.backToList')}
-        </Link>
-      </p>
-      <div className="mt-4 flex flex-col gap-6">
+      <div className="mb-6">
+        <h1 className={pageTitle}>{t('plans.title', { name: codeLabel(t, 'plan', code) })}</h1>
+        <p className={pageSubtitle}>{t('plans.subtitle')}</p>
+        <p className="mt-2 text-sm">
+          <Link className="link" to="/operator/plans">
+            {t('plans.backToList')}
+          </Link>
+        </p>
+      </div>
+      <div className="flex flex-col gap-6">
         <EditorCard
           cardKey="plan"
           planCode={code}
@@ -97,7 +101,7 @@ function PlanCards({ plan }: { plan: Plan }) {
       </div>
       <p className="mt-4 text-sm">{t('plans.otherProfiles')}</p>
       <section className="mt-6">
-        <h2 className="font-semibold">{t('plans.featureSet')}</h2>
+        <h2 className={sectionTitle}>{t('plans.featureSet')}</h2>
         <p className="text-sm">{t('plans.featureSetNote')}</p>
         {featureSet.length === 0 ? (
           <p>{t('plans.featureSetEmpty')}</p>

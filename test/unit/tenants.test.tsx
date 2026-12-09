@@ -20,13 +20,29 @@ describe('tenant directory', () => {
     expect(services.directory.list).toHaveBeenCalledWith({ limit: 50 }, expect.anything())
   })
 
-  it('searches after a pause and keeps the filters in the URL', async () => {
+  it('searches on Apply and keeps the filters in the URL', async () => {
     const services = stubServices({ directory: { list: rs.fn(async () => ({ items: [tenant(1)] })) } })
     await renderConsole('/tenants?status=trial', { services })
     await screen.findByRole('link', { name: 'Tenant 1' })
     expect(services.directory.list).toHaveBeenCalledWith({ status: 'trial', limit: 50 }, expect.anything())
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
+    expect(screen.getByLabelText('Status')).toHaveValue('trial')
     fireEvent.change(screen.getByLabelText('Search by name or slug'), { target: { value: 'acme' } })
-    await waitFor(() => expect(services.directory.list).toHaveBeenCalledWith({ q: 'acme', status: 'trial', limit: 50 }, expect.anything()), { timeout: 2000 })
+    expect(services.directory.list).not.toHaveBeenCalledWith({ q: 'acme', status: 'trial', limit: 50 }, expect.anything())
+    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
+    await waitFor(() => expect(services.directory.list).toHaveBeenCalledWith({ q: 'acme', status: 'trial', limit: 50 }, expect.anything()))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: /^Filters/ })).toHaveTextContent('2')
+  })
+
+  it('clears every filter from the drawer', async () => {
+    const services = stubServices({ directory: { list: rs.fn(async () => ({ items: [tenant(1)] })) } })
+    await renderConsole('/tenants?status=trial&q=acme', { services })
+    await screen.findByRole('link', { name: 'Tenant 1' })
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    await waitFor(() => expect(services.directory.list).toHaveBeenLastCalledWith({ limit: 50 }, expect.anything()))
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('filters by status, plan and ownerless', async () => {
@@ -36,21 +52,25 @@ describe('tenant directory', () => {
     })
     await renderConsole('/tenants', { services })
     await screen.findByRole('link', { name: 'Tenant 1' })
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'past_due' } })
-    await waitFor(() => expect(services.directory.list).toHaveBeenCalledWith({ status: 'past_due', limit: 50 }, expect.anything()))
     fireEvent.change(await screen.findByLabelText('Plan'), { target: { value: 'pro' } })
-    await waitFor(() => expect(services.directory.list).toHaveBeenCalledWith({ status: 'past_due', plan: 'pro', limit: 50 }, expect.anything()))
     fireEvent.click(screen.getByLabelText('Ownerless only'))
+    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
     await waitFor(() => expect(services.directory.list).toHaveBeenCalledWith({ status: 'past_due', plan: 'pro', ownerless: true, limit: 50 }, expect.anything()))
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
     await waitFor(() => expect(services.directory.list).toHaveBeenCalledWith({ plan: 'pro', ownerless: true, limit: 50 }, expect.anything()))
   })
 
   it('falls back to a free-text plan filter when the plans cannot be loaded', async () => {
     const services = stubServices({ catalog: { listPlans: rs.fn(async () => Promise.reject(new Error('down'))) } })
     await renderConsole('/tenants', { services })
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     await waitFor(() => expect(screen.getByLabelText('Plan').tagName).toBe('INPUT'))
     fireEvent.change(screen.getByLabelText('Plan'), { target: { value: 'custom' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
     await waitFor(() => expect(services.directory.list).toHaveBeenCalledWith({ plan: 'custom', limit: 50 }, expect.anything()))
   })
 
@@ -96,6 +116,7 @@ describe('ownerless list', () => {
     expect(await screen.findByRole('heading', { name: 'Ownerless workspaces' })).toBeInTheDocument()
     await screen.findByRole('link', { name: 'Tenant 3' })
     expect(list).toHaveBeenCalledWith({ ownerless: true, limit: 50 }, expect.anything())
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     expect(screen.queryByLabelText('Ownerless only')).toBeNull()
     expect(screen.getByText(/Oldest first/)).toBeInTheDocument()
   })

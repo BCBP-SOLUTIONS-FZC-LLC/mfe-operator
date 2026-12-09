@@ -1,6 +1,7 @@
 import { useT } from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
 import type { Tenant } from '../../domain/entities/tenant'
 import { APP_ID } from '../../shared/constants/app'
+import { pageSubtitle, pageTitle } from '../theme/styles'
 
 interface Props {
   /** The tenant, when identified (router state, else the directory); undefined shows only the ID. */
@@ -14,15 +15,15 @@ export default function TenantHeader({ tenant, tenantId }: Props) {
   if (!tenant) {
     return (
       <header>
-        <h1 className="text-xl font-semibold">{t('tenantHeader.unidentified', { id: tenantId })}</h1>
-        <p role="status">{t('tenantHeader.unidentifiedNote')}</p>
+        <h1 className={pageTitle}>{t('tenantHeader.unidentified', { id: tenantId })}</h1>
+        <p role="status" className={pageSubtitle}>{t('tenantHeader.unidentifiedNote')}</p>
       </header>
     )
   }
   return (
     <header>
-      <h1 className="text-xl font-semibold">{tenant.name}</h1>
-      <p>
+      <h1 className={pageTitle}>{tenant.name}</h1>
+      <p className={pageSubtitle}>
         <code>{tenant.slug}</code> · {t('tenantHeader.plan')}: {tenant.plan} · {t('tenantHeader.status')}: {tenant.status}
       </p>
     </header>

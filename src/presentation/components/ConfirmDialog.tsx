@@ -2,6 +2,7 @@ import { useT } from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
 import type { ReactNode } from 'react'
 import { APP_ID } from '../../shared/constants/app'
 import Modal from './Modal'
+import { btnOutline, btnPrimary } from '../theme/styles'
 
 interface Props {
   open: boolean
@@ -24,10 +25,10 @@ export default function ConfirmDialog({ open, title, children, confirmLabel, con
       onCancel={onCancel}
       actions={
         <>
-          <button type="button" className="btn" onClick={onCancel}>
+          <button type="button" className={btnOutline} onClick={onCancel}>
             {t('common.cancel')}
           </button>
-          <button type="button" className="btn btn-primary" disabled={confirmDisabled || busy} onClick={onConfirm}>
+          <button type="button" className={btnPrimary} disabled={confirmDisabled || busy} onClick={onConfirm}>
             {confirmLabel ?? t('common.confirm')}
           </button>
         </>

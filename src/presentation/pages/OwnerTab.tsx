@@ -17,6 +17,7 @@ import { useServices } from '../features/services'
 import { useGuardedMutation } from '../features/useGuardedMutation'
 import { useInvalidateAfterReassign, useMembers } from '../features/useMembers'
 import type { TenantContext } from './TenantPage'
+import { btnOutline, card, input } from '../theme/styles'
 
 type Choice = { userId: string }
 
@@ -89,7 +90,7 @@ function OwnerView({ tenantId, tenant, restored }: TenantContext & { restored: C
       key: 'action',
       header: t('owner.col.action'),
       render: (m) => (
-        <button type="button" className="btn btn-sm" disabled={!writable || guard.offline} onClick={() => choose(m.userId)}>
+        <button type="button" className={btnOutline} disabled={!writable || guard.offline} onClick={() => choose(m.userId)}>
           {t('owner.choose', { id: m.userId.slice(0, 8) })}
         </button>
       ),
@@ -110,7 +111,7 @@ function OwnerView({ tenantId, tenant, restored }: TenantContext & { restored: C
   }
 
   return (
-    <div>
+    <div className={`${card} p-4`}>
       {tenant && !ownerless && (
         <div role="status" className="alert alert-info mb-3">
           {t('owner.hasOwner')}
@@ -121,7 +122,7 @@ function OwnerView({ tenantId, tenant, restored }: TenantContext & { restored: C
 
       <label className="flex max-w-md flex-col">
         {t('owner.filter')}
-        <input className="input input-bordered" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <input className={input} value={filter} onChange={(e) => setFilter(e.target.value)} />
       </label>
       <p className="mt-1 text-sm">{t('owner.filterNote')}</p>
 
@@ -137,7 +138,7 @@ function OwnerView({ tenantId, tenant, restored }: TenantContext & { restored: C
           />
         )}
         {hasMore && (
-          <button type="button" className="btn mt-3" disabled={members.isFetchingNextPage} onClick={() => void members.fetchNextPage()}>
+          <button type="button" className={`${btnOutline} mt-3`} disabled={members.isFetchingNextPage} onClick={() => void members.fetchNextPage()}>
             {t('common.loadMore')}
           </button>
         )}
@@ -150,7 +151,7 @@ function OwnerView({ tenantId, tenant, restored }: TenantContext & { restored: C
             <span>{t('outcome.unknown')}</span>
             <span>{t('owner.retrySafe')}</span>
             {selected && (
-              <button type="button" className="btn btn-sm" disabled={!writable || guard.offline} onClick={() => choose(selected)}>
+              <button type="button" className={btnOutline} disabled={!writable || guard.offline} onClick={() => choose(selected)}>
                 {t('common.retry')}
               </button>
             )}
@@ -175,7 +176,7 @@ function OwnerView({ tenantId, tenant, restored }: TenantContext & { restored: C
         <p className="mt-2">{t('flags.confirm.audit')}</p>
         <label className="mt-3 flex flex-col">
           {t('owner.confirm.type', { slug: tenant?.slug ?? '' })}
-          <input className="input input-bordered" value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
+          <input className={input} value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
         </label>
         {!plan.ok && plan.failure === 'already-owner' && <p role="alert">{t('owner.alreadyOwner')}</p>}
         {guard.state.status === 'failed' && <ProblemPanel error={guard.state.error} />}
