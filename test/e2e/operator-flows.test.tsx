@@ -118,7 +118,9 @@ describe('feature flags (O3)', () => {
     await saveFlow()
     expect(await screen.findByText("We couldn't confirm the change.", undefined, wait)).toBeInTheDocument()
     await waitFor(() => expect(radio('Single sign-on', 'On')).toBeChecked(), wait)
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled() // the re-read shows it was applied
+    // The draft already shows "On", so the radio alone proves nothing: Save is disabled once the re-read lands
+    // and the stored value equals the draft.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled(), wait)
     expect(calls(/^PATCH .*feature-flags/)).toHaveLength(1) // never re-sent on its own
   })
 
