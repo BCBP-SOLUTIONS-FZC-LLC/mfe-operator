@@ -1,0 +1,50 @@
+# Architecture
+
+`mfe-operator` is the platform-operator console: a Module Federation remote (`operator`, global `window.__platform_mfe_operator`, owner domain `iam`) that web-shell's **operator deployment** mounts at `/operator/*`. The design is [docs/lld/mfe-operator-lld.md](docs/lld/mfe-operator-lld.md); §19 there records where the build differs from it.
+
+## Runtime
+
+```
+operator deployment (web-shell, realm bcbp-platform)
+  └─ loads remoteEntry.js (integrity-checked) ─ shares React, the OTel API and the platform SDK
+       └─ ./App  = OperatorProviders → OperatorGate → router → OperatorLayout → page
+```
+
+- **No props, no tenant.** Operator, permissions, sign-out and step-up come from the SDK. An operator has no session context, so no tenant-only hook or route is used; a test forbids them, `/v1/me`, `/v1/public` and `/v1/tenants`, raw storage, console output, `dangerouslySetInnerHTML`, tokens and identity headers.
+- **The gate.** `OperatorGate` mounts routes only when `useIsOperator()` and `read:platform` hold. Otherwise it shows a notice and nothing is requested (the standalone page at `/` is always in this state). It is a hint; the gateway authorises every request.
+- **API.** Every call goes through the SDK client to `/v1/operator/…` (the page sees `/api/v1/operator/…`). A test requires every template to start with `/v1/operator/` and forbids `delete` (departments are retired, never deleted).
+
+## Layers
+
+`presentation → application → domain`; `infrastructure` implements domain ports; `app` is the only composition root (`app/providers/composition.ts`). `.dependency-cruiser.cjs` enforces it (`npm run arch-lint`).
+
+| Layer | Holds |
+|---|---|
+| `domain` | Entities, ports (`TenantDirectoryPort`, `TenantAdminPort`, `CatalogPort`), pure `plan*` rules that turn a form into a request or a refusal, telemetry names |
+| `application` | The `ProblemReader` port and `listMembersPage` (follows empty pages that carry a cursor) |
+| `infrastructure` | HTTP adapters, Zod DTOs (jitless: the CSP forbids `eval`), mappers, `problemReader`, metrics, i18n catalogue |
+| `presentation` | Pages, components, and `features/` hooks (TanStack Query, `useGuardedMutation`) |
+| `app` | Providers, layouts, routes, the two entries |
+
+## Writes: `useGuardedMutation`
+
+Every write goes through it, and nothing else may send one.
+
+1. If `useStepUp().needed`, save the draft, `reauthenticate()`, and stop. After the redirect the draft is restored and **the operator presses Save again**; it never submits by itself.
+2. Send. A `403 DENY_MFA_STALE` takes the same path as step 1.
+3. Classify the result: success; **conflict** (409, reads `record_version`); **outcome unknown** (timeout, network, 5xx: say so, re-read, never re-send on its own); failure (shown as a problem, never the server's text); offline.
+4. A lost race re-reads with `fresh` and offers "Reload and keep my choices", which keeps only the fields the operator changed, or "Discard mine".
+
+## State
+
+TanStack Query, one client per mount, cleared on unmount, `retry: false`; no client store ([ADR 0001](docs/adr/0001-server-state-and-no-client-store.md)). Query keys and `staleTime` follow LLD §10 (flags 0, directory 30 s, catalogues 60 s). The only persisted state is the step-up draft.
+
+## Contract and tests
+
+- `scripts/contracts.mjs` pins the IAM Swagger files; adapters are tested against them. Routes in no file (O-4, O-8, O-9, O-10, CAT-6a) are tested against the LLD §6.2 shapes and named "unconfirmed".
+- `test/unit`, `test/contract`, `test/e2e` (mock API over HTTP), `test/integration` (built remote through a share scope), `test/browser` (three engines, CSP, Trusted Types, axe), `test/smoke` (nginx image). LLD §19.2 lists them.
+- `npm run mock-api` serves the development mock (port 5019); with web-shell: `DEV_OPERATOR=1 DEV_API_URL=http://localhost:5019 npm run dev`.
+
+## Build and release
+
+Rsbuild builds two environments into `dist/`: `remote` (the container, SDK external) and `standalone` (the page at `/`, SDK bundled). `npm run build` also writes `remote-manifest-entry.json` with the integrity of `remoteEntry.js`. The image is nginx-unprivileged with the production CSP; each deployment mounts its own `/config/runtime.json`. Budgets: `npm run budget`. Hand-off drafts for web-shell and the platform: [docs/handoff/](docs/handoff/README.md).

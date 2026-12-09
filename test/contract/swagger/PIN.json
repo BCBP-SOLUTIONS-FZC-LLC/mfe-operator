@@ -1,0 +1,9 @@
+{
+  "source": "/Users/balaji/BCBP/xpertpms/docs/IAM_swagger (copied; the IAM service repos publish the originals)",
+  "note": "The IAM services publish no version tag for these files, so the pin is the SHA-256 of each file. Re-pin with `npm run contracts:pin` after reading the diff.",
+  "pinnedOn": "2026-12-07",
+  "files": {
+    "iam-org-membership.yaml": "aca5fb1ffe4084f5d48ee2f1b56c0460686b5cca35837cddf535d63e3c7740d2",
+    "iam-catalog-admin.yaml": "90b1bcce7e1ee3f76fafb38f7ba822e0dbdc4e688d523e35f624e286c5e3950c"
+  }
+}
