@@ -15,12 +15,10 @@ All notable changes to this remote are documented here. The format follows [Keep
 ### Changed
 
 - When the shell draws its own frame in the operator deployment (`html[data-shell-frame="operator"]`), the console draws only the page and the environment badge. web-shell v0.6.0 (#104) sets that attribute and draws the sidebar (Tenants, Ownerless, Departments, Plans) and top bar; its paths match this remote's routes. Needs web-shell v0.6.0 for the frame; an older shell still works, the console draws its own.
-
 - The pages take web-shell's look: the dashboard's page area (canvas, `p-4 md:p-6`, Inter first), its card (`rounded-[18px]`, `shadow-dash` as mfe-dashboard defines it, which the shell restyles per theme), data table, fields, buttons and page title, from `src/presentation/theme/styles.ts` (a copy of mfe-dashboard's). Filters, tenant tabs and the flag and owner editors sit in cards. daisyUI stays for dialogs, alerts, tabs and the small tables in dialogs.
 - The tenant and ownerless lists' filters open from a **Filters** button (with the count of filters on) in a side drawer, as mfe-admin's audit filters do: Search, then Refine (status, plan, ownerless only), with **Apply filters** and **Clear**. They apply on demand, no longer as you type; the URL still holds them. `Drawer`, `FilterDrawer`, `TenantFilters`. The environment badge is now a small chip in the viewport's bottom corner, so it never covers a page's own controls.
 - Every page title has a one-line sub-text under it in the muted page-subtitle style, as mfe-admin's pages do (Tenants, Ownerless, Departments, Plans, a plan, a tenant's header, Page not found); new strings `page.*.subtitle` and `plans.subtitle`.
-
-### Fixed
+- Dependency bumps (replace Dependabot PRs 2, 3 and 4): the `node:26-bookworm` base image to digest `sha256:9f86aa4…`, `actions/setup-node` 7.1.0 → 7.2.0 and `github/codeql-action/upload-sarif` 4.39.4 → 4.39.5, in `ci.yml`, `release.yml`, `validate-quality.yml` and `validate-test.yml`. No change to the image's contract with web-shell.
 
 ### Fixed
 

@@ -56,7 +56,7 @@ jobs:
         run: bash .github/scripts/verify-release-tag.sh
 
       - name: Set up Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -169,7 +169,7 @@ jobs:
           cache-dir: /tmp/trivy-cache
 
       - name: Upload Trivy results to GitHub Security
-        uses: github/codeql-action/upload-sarif@v4.39.4
+        uses: github/codeql-action/upload-sarif@v4.39.5
         if: always()
         continue-on-error: true
         with:
