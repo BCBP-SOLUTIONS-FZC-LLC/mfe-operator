@@ -19,7 +19,8 @@ Module Federation remote `operator`, mounted by web-shell's operator deployment 
 | Service | Image | Port | Why |
 |---|---|---|---|
 | `keycloak` | `quay.io/keycloak/keycloak:26.8.1` | 8080 (health on 9000) | The `bcbp-platform` realm with client `platform-web` (public, PKCE S256) and two operators, `ada.lovelace@example.com` and `operator@bcbpsolutions.com`, both with the password `operator` (`dev/keycloak/import/`), with web-shell's `bcbp` sign-in theme (`dev/keycloak/themes/bcbp`, a copy). OTP is not enforced locally |
-| `mock-api` | `node:26-alpine` | 5019 | Stands in for the gateway and the IAM operator routes (`scripts/mock-operator-api.mjs`) |
+| `gateway` | `envoyproxy/envoy` | 5019 | The local operator gateway: Envoy in front of `mock-api` (`dev/envoy/envoy.yaml`) |
+| `mock-api` | `node:26-alpine` | internal | Stands in for the IAM operator routes (`scripts/mock-operator-api.mjs`), reached through `gateway` |
 | `postgres`, `valkey` | `postgres:18-alpine`, `valkey/valkey:8-alpine` | none | Backing stores for the IAM services below |
 | `openbao` | `openbao/openbao:latest` | 8200 | Dev mode (in memory, root token `root`). Reachable, but the provisioner cannot log in to it (see below) |
 | `catalog` | `ghcr.io/bcbp-solutions-fzc-llc/iam-catalog-admin:sha-5db53b6` (amd64) | none | The real Catalog Admin service; org-membership requires it |

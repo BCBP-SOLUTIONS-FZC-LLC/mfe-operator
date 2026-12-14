@@ -18,17 +18,27 @@ const tenants = [
   ['acme', 'Acme Ltd', 'pro', 'active', false], ['globex', 'Globex', 'starter', 'trial', false], ['initech', 'Initech', 'enterprise', 'active', true],
   ['umbrella', 'Umbrella Corp', 'pro', 'past_due', true], ['racy', 'Racy Race Ltd', 'pro', 'active', false], ['flaky', 'Flaky Services', 'starter', 'active', false],
   ['sparse', 'Sparse Members Co', 'pro', 'active', true], ['gone', 'Gone Inc', 'pro', 'active', false],
+  ['stark-industries', 'Stark Industries', 'enterprise', 'active', false], ['wayne-enterprises', 'Wayne Enterprises', 'enterprise', 'active', true],
+  ['wonka', 'Wonka Industries', 'pro', 'trial', true], ['hooli', 'Hooli', 'enterprise', 'suspended', false], ['pied-piper', 'Pied Piper', 'starter', 'trial', false],
+  ['soylent', 'Soylent Corp', 'pro', 'past_due', true], ['cyberdyne', 'Cyberdyne Systems', 'enterprise', 'active', false], ['tyrell', 'Tyrell Corp', 'pro', 'active', true],
+  ['vandelay', 'Vandelay Imports', 'starter', 'suspended', false], ['oscorp', 'Oscorp', 'pro', 'trial', false],
   ...Array.from({ length: 60 }, (_, i) => [`bulk-${i + 1}`, `Bulk Tenant ${i + 1}`, 'starter', 'active', false]),
 ].map(([slug, name, plan, status, ownerless], i) => ({
   id: uuid(i + 1), slug, name, plan, status, created_at: `2026-0${(i % 9) + 1}-15T09:00:00Z`,
   ownerless_since: ownerless ? '2026-12-01T08:00:00Z' : undefined,
   flags: slug === 'acme' ? { sso_enabled: true } : {}, version: 1, flakyDone: false,
 }))
-const memberIds = Array.from({ length: 8 }, (_, i) => uuid(1000 + i))
+const memberIds = Array.from({ length: 12 }, (_, i) => uuid(1000 + i))
 const departments = [
   { id: 'd-1', code: 'LEGAL', name: 'Legal', is_system: false, is_active: true, record_version: 1 },
   { id: 'd-2', code: 'FINANCE', name: 'Finance', is_system: true, is_active: true, record_version: 1 },
   { id: 'd-3', code: 'OLDOPS', name: 'Old Operations', is_system: false, is_active: false, record_version: 2 },
+  { id: 'd-4', code: 'PROCUREMENT', name: 'Procurement', is_system: true, is_active: true, record_version: 1 },
+  { id: 'd-5', code: 'PEOPLEOPS', name: 'Human Resources', is_system: true, is_active: true, record_version: 1 },
+  { id: 'd-6', code: 'IT', name: 'Information Technology', is_system: false, is_active: true, record_version: 3 },
+  { id: 'd-7', code: 'OPS', name: 'Operations', is_system: false, is_active: true, record_version: 1 },
+  { id: 'd-8', code: 'MKTG', name: 'Marketing', is_system: false, is_active: false, record_version: 2 },
+  { id: 'd-9', code: 'RND', name: 'Research and Development', is_system: false, is_active: true, record_version: 1 },
 ]
 const limits = (v, o = {}) => ({ record_version: v, tender_limit: null, workflow_template_limit: null, api_rate_limit_rps: null, api_request_budget_monthly: null, llm_token_quota_monthly: null, ...o })
 const plans = ['starter', 'pro', 'enterprise'].map((code, i) => ({
@@ -101,7 +111,7 @@ async function handle(req, res) {
       return send(res, 200, { ...view(t), feature_flags: t.flags, record_version: t.version, updated_at: now() })
     }
     if (m[2] === 'members' && req.method === 'GET') {
-      const all = memberIds.map((id, i) => ({ user_id: id, roles: i === 0 ? ['tenant_owner'] : i % 2 ? ['tenant_admin'] : ['tender_admin'] }))
+      const all = memberIds.map((id, i) => ({ user_id: id, roles: i === 0 ? ['tenant_owner'] : i % 3 === 1 ? ['tenant_admin'] : i % 3 === 2 ? ['tender_admin'] : ['tender_admin', 'tenant_admin'] }))
       if (t.slug === 'sparse') {
         const step = Number(q.get('cursor') ?? 0)
         return send(res, 200, step < 3 ? { items: [], next_cursor: String(step + 1) } : { items: all.slice(1, 3) })
