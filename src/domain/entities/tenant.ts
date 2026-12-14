@@ -11,7 +11,7 @@ export interface Tenant {
   readonly createdAt: string
 }
 
-export const FLAG_KEYS = ['sso_enabled', 'custom_branding', 'require_mfa_all_users'] as const
+export const FLAG_KEYS = ['sso_enabled', 'require_mfa_all_users'] as const
 export type FlagKey = (typeof FLAG_KEYS)[number]
 /** `inherit` means no override is sent for the key (omission semantics: LLD §18 #5, unconfirmed). */
 export type FlagChoice = 'inherit' | 'on' | 'off'

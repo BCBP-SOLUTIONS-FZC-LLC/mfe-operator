@@ -60,7 +60,7 @@ const page = (all, q, key = (x) => x.id) => {
   return { items, next_cursor: start + limit < all.length ? key(items[items.length - 1]) : undefined }
 }
 const view = (t) => ({ id: t.id, slug: t.slug, name: t.name, plan: t.plan, status: t.status, ownerless_since: t.ownerless_since, created_at: t.created_at })
-const FLAGS = ['sso_enabled', 'custom_branding', 'require_mfa_all_users']
+const FLAGS = ['sso_enabled', 'require_mfa_all_users']
 
 async function handle(req, res) {
   const url = new URL(req.url, 'http://x')

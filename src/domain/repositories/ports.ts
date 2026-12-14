@@ -12,6 +12,14 @@ export interface TenantQuery {
   limit?: number
 }
 
+/** The way out to a tenant's Commercial pages, a separate remote (Commercial spec §4.3). */
+export interface CommercialPort {
+  /** Whether the environment serves that remote: without it the console shows no link. */
+  available(): boolean
+  /** Moves the page to `path` (an `/operator/billing/…` path) through the shell's router. */
+  open(path: string): void
+}
+
 export interface TenantDirectoryPort {
   list(query: TenantQuery, signal: AbortSignal): Promise<Page<Tenant>>
 }

@@ -13,6 +13,7 @@ import * as JsxRuntime from 'react/jsx-runtime'
 import * as ReactDom from 'react-dom'
 import * as Auth from '@bcbp-solutions-fzc-llc/frontend-sdk/auth'
 import * as Config from '@bcbp-solutions-fzc-llc/frontend-sdk/config'
+import * as Flags from '@bcbp-solutions-fzc-llc/frontend-sdk/flags'
 import * as Http from '@bcbp-solutions-fzc-llc/frontend-sdk/http'
 import * as I18n from '@bcbp-solutions-fzc-llc/frontend-sdk/i18n'
 import * as Logging from '@bcbp-solutions-fzc-llc/frontend-sdk/logging'
@@ -50,6 +51,7 @@ function shellScope(omit: string[] = []) {
     'react-dom': [React.version, ReactDom],
     [`${SDK}/auth`]: [sdkPackage.version, Auth],
     [`${SDK}/config`]: [sdkPackage.version, Config],
+    [`${SDK}/flags`]: [sdkPackage.version, Flags],
     [`${SDK}/http`]: [sdkPackage.version, Http],
     [`${SDK}/i18n`]: [sdkPackage.version, I18n],
     [`${SDK}/logging`]: [sdkPackage.version, Logging],
@@ -173,7 +175,7 @@ describe('./App loaded through the container', () => {
     // The text comes from the catalog registered through the shell's SDK; the path is the remote's own.
     expect(await screen.findByRole('heading', { name: 'Tenants' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/operator/tenants')
-    expect(consumed).toEqual(new Set(['react', 'react/jsx-runtime', `${SDK}/config`, `${SDK}/http`, `${SDK}/i18n`, `${SDK}/logging`, `${SDK}/metrics`, `${SDK}/problem`, `${SDK}/react`, `${SDK}/storage`]))
+    expect(consumed).toEqual(new Set(['react', 'react/jsx-runtime', `${SDK}/config`, `${SDK}/flags`, `${SDK}/http`, `${SDK}/i18n`, `${SDK}/logging`, `${SDK}/metrics`, `${SDK}/nav`, `${SDK}/problem`, `${SDK}/react`, `${SDK}/storage`]))
   })
 
   it('fails to load when the shell does not provide the SDK (no fallback copy)', async () => {

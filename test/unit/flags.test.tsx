@@ -26,35 +26,34 @@ const open = (o: Parameters<typeof renderConsole>[1] = {}) => renderConsole(PATH
 
 describe('O3 feature flags', () => {
   it('names the tenant, shows each flag from its stored value and when it was updated', async () => {
-    const getFlags = rs.fn(async () => doc({ sso_enabled: true, custom_branding: false, beta: 'x' }))
+    const getFlags = rs.fn(async () => doc({ sso_enabled: true, require_mfa_all_users: false, beta: 'x' }))
     await open({ services: stubServices({ admin: { getFlags } }) })
     expect(await screen.findByRole('heading', { name: 'Acme Ltd' })).toBeInTheDocument()
     await screen.findByRole('group', { name: 'Single sign-on' })
     expect(radio('Single sign-on', 'On')).toBeChecked()
-    expect(radio('Custom branding', 'Off')).toBeChecked()
-    expect(radio('Require MFA for all users', 'Plan default')).toBeChecked()
+    expect(radio('Require MFA for all users', 'Off')).toBeChecked()
     expect(screen.getByText(/Last updated/)).toBeInTheDocument()
     expect(screen.getByText('beta')).toBeInTheDocument() // not allow-listed: read-only, never sent
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   })
 
   it('confirms with before and after, then sends the whole allow-listed set with the version', async () => {
-    const saveFlags = rs.fn(async () => doc({ sso_enabled: false, custom_branding: true }, 8))
+    const saveFlags = rs.fn(async () => doc({ sso_enabled: false, require_mfa_all_users: true }, 8))
     const services = stubServices({ admin: { getFlags: rs.fn(async () => doc()), saveFlags } })
     await open({ services })
     await screen.findByRole('group', { name: 'Single sign-on' })
     fireEvent.click(radio('Single sign-on', 'Off'))
-    fireEvent.click(radio('Custom branding', 'On'))
+    fireEvent.click(radio('Require MFA for all users', 'On'))
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     const dialog = await screen.findByRole('dialog', { name: 'Save feature-flag overrides' })
     expect(within(dialog).getByText('This changes Acme Ltd (acme).')).toBeInTheDocument()
     expect(within(dialog).getByRole('row', { name: 'Single sign-on On Off' })).toBeInTheDocument()
-    expect(within(dialog).getByRole('row', { name: 'Custom branding Plan default On' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('row', { name: 'Require MFA for all users Plan default On' })).toBeInTheDocument()
     expect(within(dialog).getByText(/tenant Owner can see it in their audit log/)).toBeInTheDocument()
     expect(saveFlags).not.toHaveBeenCalled()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(await screen.findByText(/Saved\./)).toBeInTheDocument()
-    expect(saveFlags).toHaveBeenCalledWith('t1', { sso_enabled: false, custom_branding: true }, 7)
+    expect(saveFlags).toHaveBeenCalledWith('t1', { sso_enabled: false, require_mfa_all_users: true }, 7)
     expect(services.finished).toContainEqual({ kind: 'action', name: 'save_flags', outcome: 'success' })
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled() // the response is the new baseline
   })
@@ -148,14 +147,14 @@ describe('O3 feature flags', () => {
   it('discarding after a lost race takes the current values', async () => {
     const lost = await problemError('Conflict', { errorCode: 'OPTIMISTIC_LOCK_CONFLICT' })
     rs.unstubAllGlobals()
-    const getFlags = rs.fn().mockResolvedValueOnce(doc()).mockResolvedValue(doc({ custom_branding: true }, 9))
+    const getFlags = rs.fn().mockResolvedValueOnce(doc()).mockResolvedValue(doc({ require_mfa_all_users: true }, 9))
     await open({ services: stubServices({ admin: { getFlags, saveFlags: rs.fn(async () => Promise.reject(lost)) } }) })
     await screen.findByRole('group', { name: 'Single sign-on' })
     fireEvent.click(radio('Single sign-on', 'Off'))
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Save' }))
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'Changed since you opened it' })).getByRole('button', { name: 'Discard mine' }))
-    expect(radio('Custom branding', 'On')).toBeChecked()
+    expect(radio('Require MFA for all users', 'On')).toBeChecked()
     expect(radio('Single sign-on', 'Plan default')).toBeChecked()
   })
 
@@ -217,18 +216,18 @@ describe('O3 feature flags', () => {
     expect(screen.queryByRole('dialog', { name: 'Save feature-flag overrides' })).toBeNull()
     expect(reauthenticate).toHaveBeenCalledOnce()
     expect(saveFlags).not.toHaveBeenCalled()
-    expect(readDraft(draftKey('flags', 't1'))).toEqual({ values: { sso_enabled: 'off', custom_branding: 'inherit', require_mfa_all_users: 'inherit' }, baseVersion: 7 })
+    expect(readDraft(draftKey('flags', 't1'))).toEqual({ values: { sso_enabled: 'off', require_mfa_all_users: 'inherit' }, baseVersion: 7 })
   })
 
   it('restores a draft after the redirect, warns that the flags changed meanwhile, and does not submit', async () => {
     const saveFlags = rs.fn()
     await open({
       services: stubServices({ admin: { getFlags: rs.fn(async () => doc({ sso_enabled: true }, 9)), saveFlags } }),
-      before: () => saveDraft(draftKey('flags', 't1'), { values: { sso_enabled: 'off', custom_branding: 'on', require_mfa_all_users: 'inherit' }, baseVersion: 7 }),
+      before: () => saveDraft(draftKey('flags', 't1'), { values: { sso_enabled: 'off', require_mfa_all_users: 'inherit' }, baseVersion: 7 }),
     })
     expect(await screen.findByText('Changed since you opened it.')).toBeInTheDocument()
     expect(radio('Single sign-on', 'Off')).toBeChecked()
-    expect(radio('Custom branding', 'On')).toBeChecked()
+    expect(radio('Require MFA for all users', 'Plan default')).toBeChecked()
     expect(saveFlags).not.toHaveBeenCalled()
     await waitFor(() => expect(readDraft(draftKey('flags', 't1'))).toBeUndefined())
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }))
@@ -239,7 +238,7 @@ describe('O3 feature flags', () => {
   it('restores a draft saved without a base version', async () => {
     await open({
       services: stubServices({ admin: { getFlags: rs.fn(async () => doc()) } }),
-      before: () => saveDraft(draftKey('flags', 't1'), { values: { sso_enabled: 'off', custom_branding: 'inherit', require_mfa_all_users: 'inherit' } }),
+      before: () => saveDraft(draftKey('flags', 't1'), { values: { sso_enabled: 'off', require_mfa_all_users: 'inherit' } }),
     })
     await screen.findByRole('group', { name: 'Single sign-on' })
     expect(radio('Single sign-on', 'Off')).toBeChecked()

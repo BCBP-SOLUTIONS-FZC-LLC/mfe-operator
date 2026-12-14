@@ -24,7 +24,21 @@ export default tseslint.config(
         {
           paths: [
             { name: '@bcbp-solutions-fzc-llc/frontend-sdk/react', importNames: ['useSessionContext', 'useReadOnly', 'useFeatureFlag', 'useRefreshSessionContext', 'useSwitchWorkspace'], message: 'The operator console has no session context, tenant or tenant flags (LLD §4.2).' },
-            { name: '@bcbp-solutions-fzc-llc/frontend-sdk/nav', message: 'Move inside the console with the remote\'s own router (LLD §4.2 rule 3).' },
+            { name: '@bcbp-solutions-fzc-llc/frontend-sdk/nav', message: 'Move inside the console with the remote\'s own router (LLD §4.2 rule 3). Leaving it is src/infrastructure/federation only.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The one place that may leave the console: the move to a tenant's Commercial pages (LLD §4.2 rule 3).
+    files: ['src/infrastructure/federation/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: '@bcbp-solutions-fzc-llc/frontend-sdk/react', importNames: ['useSessionContext', 'useReadOnly', 'useFeatureFlag', 'useRefreshSessionContext', 'useSwitchWorkspace'], message: 'The operator console has no session context, tenant or tenant flags (LLD §4.2).' },
           ],
         },
       ],

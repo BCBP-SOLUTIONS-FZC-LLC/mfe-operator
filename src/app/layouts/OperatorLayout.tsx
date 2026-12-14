@@ -17,7 +17,8 @@ const SECTIONS = [
 ] as const
 
 /** The page area as mfe-dashboard draws it inside the shell: the canvas, 16px (24px from md) of padding, Inter. */
-const PAGE = 'min-h-[calc(100dvh-var(--shell-header-height,0px))] bg-aura-canvas p-4 font-sans text-aura-text md:p-6'
+// The bottom padding clears the environment chip in the viewport's corner.
+const PAGE = 'min-h-[calc(100dvh-var(--shell-header-height,0px))] bg-aura-canvas p-4 pb-12 font-sans text-aura-text md:p-6 md:pb-12'
 
 /** The shell sets this on <html> in the operator deployment when it draws the sidebar and the top bar. */
 const shellDrawsFrame = () => document.documentElement.dataset['shellFrame'] === 'operator'

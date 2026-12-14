@@ -74,14 +74,67 @@ describe('tenant directory', () => {
     await waitFor(() => expect(services.directory.list).toHaveBeenCalledWith({ plan: 'custom', limit: 50 }, expect.anything()))
   })
 
-  it('loads more with the cursor, 50 at a time', async () => {
+  it('pages with the cursor, 50 at a time, and goes back without asking again', async () => {
     const list = rs.fn(async (q: { cursor?: string }) => (q.cursor ? { items: [tenant(2)] } : { items: [tenant(1)], nextCursor: 'c2' }))
     await renderConsole('/tenants', { services: stubServices({ directory: { list } }) })
     await screen.findByRole('link', { name: 'Tenant 1' })
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
+    expect(screen.getByText('Showing 1–1')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(await screen.findByRole('link', { name: 'Tenant 2' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Tenant 1' })).toBeNull()
+    expect(screen.getByText('Showing 51–51')).toBeInTheDocument()
     expect(list).toHaveBeenLastCalledWith({ cursor: 'c2', limit: 50 }, expect.anything())
-    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled() // no next cursor: the last page
+    fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
+    expect(await screen.findByRole('link', { name: 'Tenant 1' })).toBeInTheDocument()
+    expect(list).toHaveBeenCalledTimes(2) // the first page was kept, not fetched again
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(await screen.findByRole('link', { name: 'Tenant 2' })).toBeInTheDocument()
+    expect(list).toHaveBeenCalledTimes(2) // nor the second
+  })
+
+  it('asks for the chosen page size, keeps it in the URL, and starts again from the first page', async () => {
+    const list = rs.fn(async (q: { cursor?: string }) => (q.cursor ? { items: [tenant(2)] } : { items: [tenant(1)], nextCursor: 'c2' }))
+    await renderConsole('/tenants', { services: stubServices({ directory: { list } }) })
+    await screen.findByRole('link', { name: 'Tenant 1' })
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await screen.findByRole('link', { name: 'Tenant 2' })
+    fireEvent.change(screen.getByLabelText('Rows per page'), { target: { value: '25' } })
+    expect(await screen.findByRole('link', { name: 'Tenant 1' })).toBeInTheDocument()
+    expect(list).toHaveBeenLastCalledWith({ limit: 25 }, expect.anything())
+    expect(screen.getByText('Showing 1–1')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Rows per page'), { target: { value: '50' } })
+    await waitFor(() => expect(screen.getByLabelText('Rows per page')).toHaveValue('50'))
+    expect(await screen.findByRole('link', { name: 'Tenant 1' })).toBeInTheDocument() // 50 is cached from before
+  })
+
+  it('reads the page size from the URL, and ignores one that is not on offer', async () => {
+    const list = rs.fn(async () => ({ items: [tenant(1)] }))
+    await renderConsole('/tenants?limit=100', { services: stubServices({ directory: { list } }) })
+    await screen.findByRole('link', { name: 'Tenant 1' })
+    expect(list).toHaveBeenCalledWith({ limit: 100 }, expect.anything())
+    expect(screen.getByLabelText('Rows per page')).toHaveValue('100')
+  })
+
+  it('falls back to 50 a page for a page size it does not offer', async () => {
+    const list = rs.fn(async () => ({ items: [tenant(1)] }))
+    await renderConsole('/tenants?limit=7', { services: stubServices({ directory: { list } }) })
+    await screen.findByRole('link', { name: 'Tenant 1' })
+    expect(list).toHaveBeenCalledWith({ limit: 50 }, expect.anything())
+  })
+
+  it('stays on the page when the next one cannot be loaded', async () => {
+    const list = rs.fn(async (q: { cursor?: string }) => {
+      if (q.cursor) throw new Error('down')
+      return { items: [tenant(1)], nextCursor: 'c2' }
+    })
+    await renderConsole('/tenants', { services: stubServices({ directory: { list } }) })
+    await screen.findByRole('link', { name: 'Tenant 1' })
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await screen.findByRole('alert')
+    expect(screen.getByRole('link', { name: 'Tenant 1' })).toBeInTheDocument()
+    expect(screen.getByText('Showing 1–1')).toBeInTheDocument()
   })
 
   it('says when nothing matches', async () => {
@@ -106,6 +159,80 @@ describe('a search that is too long', () => {
     await renderConsole(`/tenants?q=${'x'.repeat(101)}`, { services })
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(services.directory.list).not.toHaveBeenCalled()
+  })
+})
+
+describe('sorting the tenants on the page', () => {
+  const rows = [
+    tenant(10, { name: 'Tenant 10', slug: 'b', plan: 'pro', status: 'trial', createdAt: '2026-03-01T00:00:00Z', ownerlessSince: '2026-12-02T00:00:00Z' }),
+    tenant(2, { name: 'tenant 2', slug: 'c', plan: 'starter', status: 'active', createdAt: '2026-01-01T00:00:00Z' }),
+    tenant(1, { name: 'Tenant 1', slug: 'a', plan: 'enterprise', status: 'active', createdAt: '2026-02-01T00:00:00Z', ownerlessSince: '2026-12-01T00:00:00Z' }),
+  ]
+  const render = (url = '/tenants') => renderConsole(url, { services: stubServices({ directory: { list: rs.fn(async () => ({ items: rows })) } }) })
+  const names = () => within(screen.getByRole('table')).getAllByRole('link').map((a) => a.textContent)
+  const header = (name: string) => screen.getByRole('columnheader', { name: new RegExp(`^${name}`) })
+
+  it('sorts by a header: ascending, then descending, then the order the API gave', async () => {
+    await render()
+    await screen.findByRole('link', { name: 'Tenant 10' })
+    expect(names()).toEqual(['Tenant 10', 'tenant 2', 'Tenant 1'])
+    expect(header('Name')).toHaveAttribute('aria-sort', 'none')
+    expect(screen.queryByText(/Sorted within this page only/)).toBeNull()
+
+    fireEvent.click(within(header('Name')).getByRole('button'))
+    expect(names()).toEqual(['Tenant 1', 'tenant 2', 'Tenant 10']) // digits in order: 1, 2, 10
+    expect(header('Name')).toHaveAttribute('aria-sort', 'ascending')
+    expect(screen.getByText(/Sorted within this page only/)).toBeInTheDocument()
+
+    fireEvent.click(within(header('Name')).getByRole('button'))
+    expect(names()).toEqual(['Tenant 10', 'tenant 2', 'Tenant 1'])
+    expect(header('Name')).toHaveAttribute('aria-sort', 'descending')
+
+    fireEvent.click(within(header('Name')).getByRole('button'))
+    expect(names()).toEqual(['Tenant 10', 'tenant 2', 'Tenant 1']) // back to the API's order
+    expect(header('Name')).toHaveAttribute('aria-sort', 'none')
+    expect(screen.queryByText(/Sorted within this page only/)).toBeNull()
+  })
+
+  it('sorts dates by time, text by what is shown, and puts a tenant with an owner last', async () => {
+    await render()
+    await screen.findByRole('link', { name: 'Tenant 10' })
+    fireEvent.click(within(header('Created')).getByRole('button'))
+    expect(names()).toEqual(['tenant 2', 'Tenant 1', 'Tenant 10'])
+    fireEvent.click(within(header('Plan')).getByRole('button'))
+    expect(names()).toEqual(['Tenant 1', 'Tenant 10', 'tenant 2']) // Enterprise, Pro, Starter
+    expect(header('Created')).toHaveAttribute('aria-sort', 'none') // one sort at a time
+    fireEvent.click(within(header('Ownerless since')).getByRole('button'))
+    expect(names()).toEqual(['Tenant 1', 'Tenant 10', 'tenant 2'])
+    fireEvent.click(within(header('Ownerless since')).getByRole('button'))
+    expect(names()).toEqual(['Tenant 10', 'Tenant 1', 'tenant 2']) // descending, the one with an owner still last
+    fireEvent.click(within(header('Slug')).getByRole('button'))
+    expect(names()).toEqual(['Tenant 1', 'Tenant 10', 'tenant 2'])
+    fireEvent.click(within(header('Status')).getByRole('button'))
+    expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveTextContent('Active')
+  })
+
+  it('reads the sort from the URL, and ignores one it does not offer', async () => {
+    await render('/tenants?sort=slug&dir=desc')
+    await screen.findByRole('link', { name: 'Tenant 10' })
+    expect(names()).toEqual(['tenant 2', 'Tenant 10', 'Tenant 1'])
+    expect(header('Slug')).toHaveAttribute('aria-sort', 'descending')
+  })
+
+  it('shows the order the API gave when the sort in the URL is not a column', async () => {
+    await render('/tenants?sort=bogus')
+    await screen.findByRole('link', { name: 'Tenant 10' })
+    expect(names()).toEqual(['Tenant 10', 'tenant 2', 'Tenant 1'])
+  })
+
+  it('keeps the sort when it moves to another page, and leaves paging alone', async () => {
+    const list = rs.fn(async (q: { cursor?: string }) => (q.cursor ? { items: [tenant(8), tenant(7)] } : { items: [tenant(1)], nextCursor: 'c2' }))
+    await renderConsole('/tenants?sort=name', { services: stubServices({ directory: { list } }) })
+    await screen.findByRole('link', { name: 'Tenant 1' })
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await screen.findByRole('link', { name: 'Tenant 7' })
+    expect(names()).toEqual(['Tenant 7', 'Tenant 8'])
+    expect(list).toHaveBeenCalledTimes(2) // a sort asks the API for nothing
   })
 })
 

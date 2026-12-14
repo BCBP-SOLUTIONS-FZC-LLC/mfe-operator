@@ -14,6 +14,11 @@ const validVersion = (v: RecordVersion | undefined): v is RecordVersion => Numbe
 
 // ── Tenant directory ──
 export const MAX_QUERY_LENGTH = 100
+
+/** A tenant's Commercial pages in the `billing-operator` remote; the slug is a lookup hint, as on this console's own tenant pages. */
+export const commercialPath = (tenantId: string, slug?: string): string =>
+  `/operator/billing/tenants/${encodeURIComponent(tenantId)}${slug ? `?slug=${encodeURIComponent(slug)}` : ''}`
+
 export interface TenantQueryInput { q?: string; status?: string; plan?: string; ownerless?: boolean; cursor?: string; limit?: number }
 export function planTenantQuery(input: TenantQueryInput): Planned<TenantQuery, 'q-too-long'> {
   const q = input.q?.trim()

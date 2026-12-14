@@ -27,7 +27,9 @@ describe('forbidden in this console (LLD §4.2, §12, §14)', () => {
     ['a tenant, self-service or public API', /['"`]\/v1\/(me|public|tenants)\b/],
   ]
   it.each(forbidden)('contains no %s', (_name, pattern) => {
-    const hits = files.filter((f) => pattern.test(code(f.text))).map((f) => f.file)
+    // The one way out of the console, to a tenant's Commercial pages, lives in federation/ (LLD §4.2 rule 3).
+    const exempt = (f: string) => _name === 'SDK navigation' && f.startsWith('infrastructure/federation/')
+    const hits = files.filter((f) => !exempt(f.file) && pattern.test(code(f.text))).map((f) => f.file)
     expect(hits).toEqual([])
   })
 

@@ -14,6 +14,7 @@ export function stubServices(o: Partial<{ [K in keyof OperatorServices]: Partial
     catalog: {
       listDepartments: rs.fn(async () => []), createDepartment: rs.fn(), updateDepartment: rs.fn(), listPlans: rs.fn(async () => []), updatePlan: rs.fn(), updateTrialProfile: rs.fn(), ...o.catalog,
     },
+    commercial: { available: rs.fn(() => false), open: rs.fn(), ...o.commercial },
     telemetry: {
       loadStarted: (name) => ({ finish: (outcome) => void finished.push({ kind: 'load', name, outcome }) }),
       actionStarted: (name) => ({ finish: (outcome) => void finished.push({ kind: 'action', name, outcome }) }),

@@ -3,8 +3,10 @@ import { useT } from '@bcbp-solutions-fzc-llc/frontend-sdk/react'
 import type { ReactNode } from 'react'
 import { NavLink, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import type { Tenant } from '../../domain/entities/tenant'
+import { commercialPath } from '../../domain/rules/operator-rules'
 import { APP_ID } from '../../shared/constants/app'
 import TenantHeader from '../components/TenantHeader'
+import { useServices } from '../features/services'
 import { useTenantIdentity } from '../features/useTenants'
 
 export interface TenantContext {
@@ -20,6 +22,8 @@ export default function TenantPage({ children }: { children: (c: TenantContext) 
   const state = useLocation().state as { tenant?: Tenant } | null
   const { tenant, loading } = useTenantIdentity(tenantId, slug, state?.tenant)
   const suffix = slug ? `?slug=${encodeURIComponent(slug)}` : ''
+  const { commercial } = useServices()
+  const commercialHref = commercialPath(tenantId, slug)
   return (
     <section>
       {loading ? <p role="status">{t('common.loading')}</p> : <TenantHeader tenant={tenant} tenantId={tenantId} />}
@@ -30,6 +34,20 @@ export default function TenantPage({ children }: { children: (c: TenantContext) 
         <NavLink className="tab" to={`/operator/tenants/${tenantId}/owner${suffix}`} state={state}>
           {t('tenant.tab.owner')}
         </NavLink>
+        {commercial.available() && (
+          // Another remote (Commercial's billing-operator), so the shell moves the page, not this router.
+          <a
+            className="tab ms-auto"
+            href={commercialHref}
+            onClick={(e) => {
+              if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+              e.preventDefault()
+              commercial.open(commercialHref)
+            }}
+          >
+            {t('tenant.commercial')}
+          </a>
+        )}
       </nav>
       <div className="mt-4">{loading ? null : children({ tenantId, tenant })}</div>
     </section>

@@ -67,9 +67,14 @@ describe('tenant directory', () => {
   it('searches, filters and pages with the cursor', async () => {
     await open('/tenants')
     expect(await screen.findByRole('link', { name: 'Acme Ltd' }, wait)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
-    expect(await screen.findByRole('link', { name: 'Bulk Tenant 20' }, wait)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    // The mock holds 67 tenants: 50 on the first page, then Bulk Tenant 44 to 60 on the second.
+    expect(await screen.findByRole('link', { name: 'Bulk Tenant 60' }, wait)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Acme Ltd' })).toBeNull() // one page at a time
     expect(calls(/cursor=/)).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
+    expect(await screen.findByRole('link', { name: 'Acme Ltd' }, wait)).toBeInTheDocument()
+    expect(calls(/cursor=/)).toHaveLength(1) // Previous reads what is already loaded
 
     fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     fireEvent.change(screen.getByLabelText('Search by name or slug'), { target: { value: 'globex' } })
@@ -93,7 +98,7 @@ describe('feature flags (O3)', () => {
     await open(`/tenants/${T.acme}/flags?slug=acme`)
     await screen.findByRole('group', { name: 'Single sign-on' }, wait)
     expect(radio('Single sign-on', 'On')).toBeChecked()
-    fireEvent.click(radio('Custom branding', 'On'))
+    fireEvent.click(radio('Require MFA for all users', 'On'))
     await saveFlow()
     expect(await screen.findByText(/Saved\./, undefined, wait)).toBeInTheDocument()
     expect(calls(/^PATCH .*feature-flags/)).toHaveLength(1)
@@ -136,7 +141,7 @@ describe('feature flags (O3)', () => {
     sdk.stepUp.reauthenticate = reauthenticate
     await open(`/tenants/${T.acme}/flags?slug=acme`)
     await screen.findByRole('group', { name: 'Single sign-on' }, wait)
-    fireEvent.click(radio('Custom branding', 'On'))
+    fireEvent.click(radio('Require MFA for all users', 'On'))
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByText(/press Save again when you return/, undefined, wait)).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).toBeNull()

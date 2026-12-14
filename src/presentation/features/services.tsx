@@ -3,12 +3,13 @@
 import { createContext, useContext } from 'react'
 import type { ProblemReader } from '../../application/ports/problems'
 import type { OperatorTelemetry } from '../../domain/events/operator-events'
-import type { CatalogPort, TenantAdminPort, TenantDirectoryPort } from '../../domain/repositories/ports'
+import type { CatalogPort, CommercialPort, TenantAdminPort, TenantDirectoryPort } from '../../domain/repositories/ports'
 
 export interface OperatorServices {
   readonly directory: TenantDirectoryPort
   readonly admin: TenantAdminPort
   readonly catalog: CatalogPort
+  readonly commercial: CommercialPort
   readonly telemetry: OperatorTelemetry
   readonly problems: ProblemReader
 }

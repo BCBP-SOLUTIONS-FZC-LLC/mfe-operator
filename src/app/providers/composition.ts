@@ -3,6 +3,7 @@ import { createApiClient, type ApiClient } from '@bcbp-solutions-fzc-llc/fronten
 import type { OperatorServices } from '../../presentation/features/services'
 import { createCatalogAdapter } from '../../infrastructure/api/catalog.http'
 import { problemReader } from '../../infrastructure/api/problem'
+import { commercialLink } from '../../infrastructure/federation/commercial'
 import { createTenantAdminAdapter } from '../../infrastructure/api/tenantAdmin.http'
 import { createTenantDirectoryAdapter } from '../../infrastructure/api/tenantDirectory.http'
 import { metricsTelemetry } from '../../infrastructure/telemetry/metrics'
@@ -14,6 +15,7 @@ export function createOperatorServices(client: ApiClient = createApiClient({ mfe
     directory: createTenantDirectoryAdapter(scope),
     admin: createTenantAdminAdapter(scope),
     catalog: createCatalogAdapter(scope),
+    commercial: commercialLink,
     telemetry: metricsTelemetry,
     problems: problemReader,
   }

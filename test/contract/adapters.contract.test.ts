@@ -32,10 +32,10 @@ async function run<T>(status: number, answer: unknown, call: () => Promise<T>) {
 
 describe('in the Swagger', () => {
   it('O-4 saves flags and reads the new version from the whole tenant', async () => {
-    const { sent, result, check } = await run(200, f.tenantResponse, () => createTenantAdminAdapter(scope()).saveFlags(TENANT, { sso_enabled: false, custom_branding: true }, 7))
+    const { sent, result, check } = await run(200, f.tenantResponse, () => createTenantAdminAdapter(scope()).saveFlags(TENANT, { sso_enabled: false, require_mfa_all_users: true }, 7))
     expect(check().problems).toEqual([])
-    expect(sent.body).toEqual({ feature_flags: { sso_enabled: false, custom_branding: true }, record_version: 7 })
-    expect(result).toEqual({ tenantId: TENANT, flags: { sso_enabled: false, custom_branding: true }, recordVersion: 8 })
+    expect(sent.body).toEqual({ feature_flags: { sso_enabled: false, require_mfa_all_users: true }, record_version: 7 })
+    expect(result).toEqual({ tenantId: TENANT, flags: { sso_enabled: false, require_mfa_all_users: true }, recordVersion: 8 })
   })
 
   it('O-7 sends user_id, never the deprecated alias', async () => {

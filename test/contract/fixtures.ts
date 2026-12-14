@@ -5,7 +5,7 @@ import { TENANT, USER } from './harness'
 export const tenantRow = { id: TENANT, slug: 'acme', name: 'Acme Ltd', plan: 'pro', status: 'active', ownerless_since: '2026-12-01T08:00:00Z', created_at: '2026-01-02T03:04:05Z' }
 export const tenantList = { items: [tenantRow], next_cursor: 'c2' }
 export const flagsDoc = { tenant_id: TENANT, feature_flags: { sso_enabled: true }, record_version: 7, updated_at: '2026-12-02T00:00:00Z' }
-export const tenantResponse = { id: TENANT, slug: 'acme', name: 'Acme Ltd', plan: 'pro', status: 'active', feature_flags: { sso_enabled: false, custom_branding: true }, record_version: 8, ownerless_since: '2026-12-01T08:00:00Z' }
+export const tenantResponse = { id: TENANT, slug: 'acme', name: 'Acme Ltd', plan: 'pro', status: 'active', feature_flags: { sso_enabled: false, require_mfa_all_users: true }, record_version: 8, ownerless_since: '2026-12-01T08:00:00Z' }
 export const membersPage = { items: [{ user_id: USER, roles: ['tenant_admin'] }], next_cursor: 'm2' }
 export const reassigned = { tenant_id: TENANT, user_id: USER, roles: ['tenant_owner'], ownerless_since: '' }
 

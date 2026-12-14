@@ -283,7 +283,7 @@ interface Tenant {
   ownerlessSince?: string; createdAt: string      // RFC 3339 UTC
 }
 
-const FLAG_KEYS = ['sso_enabled', 'custom_branding', 'require_mfa_all_users'] as const
+const FLAG_KEYS = ['sso_enabled', 'require_mfa_all_users'] as const
 type FlagKey = (typeof FLAG_KEYS)[number]
 type FlagChoice = 'inherit' | 'on' | 'off'        // inherit = no override sent
 

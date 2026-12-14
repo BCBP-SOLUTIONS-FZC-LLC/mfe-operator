@@ -40,12 +40,12 @@ describe('planTenantQuery', () => {
 
 describe('planFlagSave', () => {
   it('maps choices to booleans and omits inherit, with the current version', () => {
-    const r = planFlagSave(flags({ sso_enabled: true }), { sso_enabled: 'off', custom_branding: 'on' })
-    expect(r).toEqual({ ok: true, request: { feature_flags: { sso_enabled: false, custom_branding: true }, record_version: 7 } })
+    const r = planFlagSave(flags({ sso_enabled: true }), { sso_enabled: 'off', require_mfa_all_users: 'on' })
+    expect(r).toEqual({ ok: true, request: { feature_flags: { sso_enabled: false, require_mfa_all_users: true }, record_version: 7 } })
   })
   it('clears an override when it is set back to inherit', () => {
-    const r = planFlagSave(flags({ sso_enabled: true, custom_branding: false }), { sso_enabled: 'inherit' })
-    expect(r).toEqual({ ok: true, request: { feature_flags: { custom_branding: false }, record_version: 7 } })
+    const r = planFlagSave(flags({ sso_enabled: true, require_mfa_all_users: false }), { sso_enabled: 'inherit' })
+    expect(r).toEqual({ ok: true, request: { feature_flags: { require_mfa_all_users: false }, record_version: 7 } })
   })
   it('refuses no change, an unknown key and a missing version', () => {
     expect(planFlagSave(flags({ sso_enabled: true }), { sso_enabled: 'on' })).toEqual({ ok: false, failure: 'no-change' })

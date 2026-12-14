@@ -11,15 +11,15 @@ export interface TenantFilters {
   ownerless?: boolean
 }
 
-/** The tenant directory: cursor paging, 50 a page, held by the URL's filters (LLD §8.2, §10). */
-export function useTenants(filters: TenantFilters) {
+/** The tenant directory: cursor paging, `limit` a page (default 50), held by the URL's filters and page size (LLD §8.2, §10). */
+export function useTenants(filters: TenantFilters, limit = 50) {
   const { directory, telemetry } = useServices()
   return useInfiniteQuery({
-    queryKey: ['tenants', filters],
+    queryKey: ['tenants', filters, limit],
     staleTime: 30_000,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }) => {
-      const plan = planTenantQuery({ ...filters, ...(pageParam ? { cursor: pageParam } : {}) })
+      const plan = planTenantQuery({ ...filters, limit, ...(pageParam ? { cursor: pageParam } : {}) })
       if (!plan.ok) throw new Error(plan.failure)
       return measureLoad(telemetry, 'tenants', () => directory.list(plan.request, signal))
     },
