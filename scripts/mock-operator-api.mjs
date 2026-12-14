@@ -34,7 +34,7 @@ const departments = [
   { id: 'd-2', code: 'FINANCE', name: 'Finance', is_system: true, is_active: true, record_version: 1 },
   { id: 'd-3', code: 'OLDOPS', name: 'Old Operations', is_system: false, is_active: false, record_version: 2 },
   { id: 'd-4', code: 'PROCUREMENT', name: 'Procurement', is_system: true, is_active: true, record_version: 1 },
-  { id: 'd-5', code: 'HR', name: 'Human Resources', is_system: true, is_active: true, record_version: 1 },
+  { id: 'd-5', code: 'PEOPLEOPS', name: 'Human Resources', is_system: true, is_active: true, record_version: 1 },
   { id: 'd-6', code: 'IT', name: 'Information Technology', is_system: false, is_active: true, record_version: 3 },
   { id: 'd-7', code: 'OPS', name: 'Operations', is_system: false, is_active: true, record_version: 1 },
   { id: 'd-8', code: 'MKTG', name: 'Marketing', is_system: false, is_active: false, record_version: 2 },
@@ -70,7 +70,7 @@ const page = (all, q, key = (x) => x.id) => {
   return { items, next_cursor: start + limit < all.length ? key(items[items.length - 1]) : undefined }
 }
 const view = (t) => ({ id: t.id, slug: t.slug, name: t.name, plan: t.plan, status: t.status, ownerless_since: t.ownerless_since, created_at: t.created_at })
-const FLAGS = ['sso_enabled', 'require_mfa_all_users']
+const FLAGS = ['sso_enabled', 'custom_branding', 'require_mfa_all_users']
 
 async function handle(req, res) {
   const url = new URL(req.url, 'http://x')
