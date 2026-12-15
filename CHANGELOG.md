@@ -4,6 +4,10 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Added (CI)
+
+- OWASP Dependency-Check on `package-lock.json` (production dependencies, blocking at CVSS 7) as `validate-dependencies.yml`, run by `ci.yml` and `release.yml` and gating push and release, as in mfe-workflow-designer. Needs the secret `NVD_API_KEY`; suppressions only through `config/dependency-check-suppressions.xml` (reason, owner, expiry).
+
 ### Added (2026-12-07 — screens, tests and hardening)
 
 - The console: tenant directory and ownerless list, O3 feature-flag overrides, O4 reassign owner, O1 departments, O2 plans and trial profiles, all behind `useGuardedMutation` (step-up with draft restore and no auto-submit; conflict, unknown-outcome, failure and offline handling).

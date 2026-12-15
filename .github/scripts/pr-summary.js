@@ -15,6 +15,7 @@ const rows = [
   ['Tests (unit · integration · e2e)', 'validate-test'],
   ['Coverage ≥ 95%', 'validate-test'],
   ['Dependency audit & image pin', 'validate-quality'],
+  ['OWASP Dependency-Check (CVSS ≥ 7)', 'validate-dependencies'],
   ['Image build + Dockerfile lint', 'build-image'],
   ['Trivy CVE scan', 'trivy'],
   ['Smoke tests', 'smoke'],

@@ -1,0 +1,38 @@
+# The local operator gateway: Envoy in front of the mock operator API (docker-compose.yml). It stands in for the
+# real gateway (OP-G2), which is not deployed yet. Listens on 8080 (published as 5019), forwards everything to mock-api.
+# The mock answers CORS itself, so Envoy passes OPTIONS and the headers through untouched.
+admin:
+  address: { socket_address: { address: 127.0.0.1, port_value: 9901 } }
+static_resources:
+  listeners:
+    - name: gateway
+      address: { socket_address: { address: 0.0.0.0, port_value: 8080 } }
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                '@type': type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: operator_gateway
+                generate_request_id: true
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      '@type': type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+                route_config:
+                  name: operator
+                  virtual_hosts:
+                    - name: operator
+                      domains: ['*']
+                      routes:
+                        - match: { prefix: '/' }
+                          route: { cluster: mock_api, timeout: 30s }
+  clusters:
+    - name: mock_api
+      type: STRICT_DNS
+      connect_timeout: 2s
+      load_assignment:
+        cluster_name: mock_api
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address: { socket_address: { address: mock-api, port_value: 5019 } }

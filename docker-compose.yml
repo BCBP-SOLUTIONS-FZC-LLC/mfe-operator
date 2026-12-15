@@ -12,8 +12,8 @@
 # API, not to them; they are here to run alongside it.
 #
 # Ports: Keycloak 8080 (stop web-shell's own `npm run keycloak:dev` first: it uses the same port), the remote
-# 5009 (OPERATOR_PORT overrides; web-shell's operator config allows http://localhost:5009 only), the mock API
-# 5019 (MOCK_API_PORT overrides).
+# 5009 (OPERATOR_PORT overrides; web-shell's operator config allows http://localhost:5009 only), the gateway
+# (Envoy, in front of the mock API) 5019 (MOCK_API_PORT overrides).
 services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.1
@@ -65,16 +65,28 @@ services:
         condition: service_healthy
     restart: 'no'
 
-  # Stands in for the gateway and IAM (OP-G2 and the operator routes are not deployed anywhere yet). No
-  # authentication; see scripts/mock-operator-api.mjs for the special tenants (racy, flaky, sparse, gone).
+  # The local operator gateway: Envoy in front of the mock API, on the host port the console and web-shell use
+  # (DEV_API_URL=http://localhost:5019). Config in dev/envoy/envoy.yaml.
+  gateway:
+    image: envoyproxy/envoy:v1.34.1
+    command: ['-c', '/etc/envoy/envoy.yaml']
+    ports:
+      - '${MOCK_API_PORT:-5019}:8080'
+    volumes:
+      - ./dev/envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    depends_on:
+      - mock-api
+    restart: unless-stopped
+
+  # Stands in for IAM (the operator routes are not deployed anywhere yet), behind the gateway above and not
+  # published on the host. No authentication; see scripts/mock-operator-api.mjs for the special tenants
+  # (racy, flaky, sparse, gone).
   mock-api:
     image: node:26-alpine
     working_dir: /app
     command: ['node', 'scripts/mock-operator-api.mjs']
     environment:
       PORT: '5019'
-    ports:
-      - '${MOCK_API_PORT:-5019}:5019'
     volumes:
       - ./scripts/mock-operator-api.mjs:/app/scripts/mock-operator-api.mjs:ro
     restart: unless-stopped
