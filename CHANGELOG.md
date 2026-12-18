@@ -4,6 +4,10 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Changed (dependencies, 2026-12-18)
+
+- npm packages to their latest: `@playwright/test` 1.64.1 → 1.66.1, `dependency-cruiser` 18.7.0 → 18.9.1, `@fontsource-variable/geist` 5.3.0 → 5.3.1 and `inter` 5.3.0 → 5.3.2 (all exact pins), `@testing-library/jest-dom` 7 → 8 (major), TypeScript 7 (`@typescript/native`) 7.0 → 7.1.2, `@rsbuild/core` 2.3.10, `eslint` 10.17, `typescript-eslint` 8.76, `@tanstack/react-query` 5.108.8, `react-router-dom` 7.18.8, `postcss` 8.5.35, `@testing-library/user-event` 14.6.15, `@types/node` 26.6.12, `@types/react` 19.3.4. The platform packages stay at `1.0.0-alpha.12` (already the latest, and never newer than web-shell's). Typecheck, lint, arch-lint, 301 tests, build, bundle budget and the Playwright suite in three engines pass; `npm audit` reports 0 vulnerabilities.
+
 ### Added (O16, restart a lost generation run)
 
 - A tenant tab "AI generation" (`/operator/tenants/:id/generation`, `manage:platform`): generation id, ticket reference and optional reason, a confirm dialog naming the tenant and ticket, and R&G's W-8 `POST /v1/operator/generations/:id/rematerialise` with `tenant_id` in the **body** (never `x-tenant-id`). Mock handler in `scripts/mock-operator-api.mjs`. Contract agreed with R&G on 2026-12-18; not merged or deployed on their side yet (LLM-FE-Q4).
