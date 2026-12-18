@@ -1,11 +1,12 @@
 # mfe-operator
-Platform operator console for the Tender Management SaaS: department and plan catalogues, tenant feature-flag overrides and ownerless-workspace recovery. For vendor staff only, on the platform realm.
+Platform operator console for the Tender Management SaaS: department and plan catalogues, tenant feature-flag overrides, ownerless-workspace recovery and restarting a lost AI generation run (O16). For vendor staff only, on the platform realm.
 
 Module Federation remote `operator`, mounted by web-shell's operator deployment at `/operator/*`.
 
 - Design: [docs/lld/mfe-operator-lld.md](docs/lld/mfe-operator-lld.md). Implementation prompt: [docs/prompt/implementation-prompt.md](docs/prompt/implementation-prompt.md).
 - Setup: `export NODE_AUTH_TOKEN=$(gh auth token)` (needs `read:packages`), `npm install`, `npm run dev` (port 5009).
 - Architecture: [ARCHITECTURE.md](ARCHITECTURE.md). Hand-off to web-shell and the platform: [docs/handoff/](docs/handoff/README.md).
+- Status: O1 to O4 and the tenant directory are built; O16 (tenant tab "AI generation", R&G's W-8) is built behind the mock and must not ship until R&G's change is merged and deployed ([LLD §19.4](docs/lld/mfe-operator-lld.md)). Platform packages are at `1.0.0-alpha.12`.
 - Local API: `npm run mock-api` (port 5019), then web-shell with `DEV_OPERATOR=1 DEV_API_URL=http://localhost:5019 npm run dev`.
 - Checks: `npm run lint`, `npm run arch-lint`, `npm run typecheck`, `npm run test:ci`, `npm run test:e2e`, `npm run test:integration`, `npm run test:contract`, `npm run budget`.
 - Browsers (Chromium, Firefox, WebKit under CSP and Trusted Types, axe): `npx playwright install chromium firefox webkit`, then `npm run test:browser`.
@@ -20,7 +21,7 @@ Module Federation remote `operator`, mounted by web-shell's operator deployment 
 |---|---|---|---|
 | `keycloak` | `quay.io/keycloak/keycloak:26.8.1` | 8080 (health on 9000) | The `bcbp-platform` realm with client `platform-web` (public, PKCE S256) and two operators, `ada.lovelace@example.com` and `operator@bcbpsolutions.com`, both with the password `operator` (`dev/keycloak/import/`), with web-shell's `bcbp` sign-in theme (`dev/keycloak/themes/bcbp`, a copy). OTP is not enforced locally |
 | `gateway` | `envoyproxy/envoy` | 5019 | The local operator gateway: Envoy in front of `mock-api` (`dev/envoy/envoy.yaml`) |
-| `mock-api` | `node:26-alpine` | internal | Stands in for the IAM operator routes (`scripts/mock-operator-api.mjs`), reached through `gateway` |
+| `mock-api` | `node:26-alpine` | internal | Stands in for the IAM operator routes and R&G's W-8 `POST /v1/operator/generations/:id/rematerialise` (`scripts/mock-operator-api.mjs`), reached through `gateway` |
 | `postgres`, `valkey` | `postgres:18-alpine`, `valkey/valkey:8-alpine` | none | Backing stores for the IAM services below |
 | `openbao` | `openbao/openbao:latest` | 8200 | Dev mode (in memory, root token `root`). Reachable, but the provisioner cannot log in to it (see below) |
 | `catalog` | `ghcr.io/bcbp-solutions-fzc-llc/iam-catalog-admin:sha-5db53b6` (amd64) | none | The real Catalog Admin service; org-membership requires it |
@@ -35,4 +36,4 @@ docker compose up -d
 (cd ../web-shell && DEV_OPERATOR=1 DEV_API_URL=http://localhost:5019 npm run dev)   # web-shell runs on the host
 ```
 
-Then open http://localhost:5001 and sign in. Ports clash with other projects: web-shell's own `keycloak:dev` also uses 8080 (stop it first, the shell's operator config expects the IdP there), and 5009 may be taken. `KEYCLOAK_PORT`, `MOCK_API_PORT` and `OPERATOR_PORT` override them, but web-shell's operator config allows only `http://localhost:5009` and `http://localhost:8080`.
+Then open http://localhost:5001 and sign in. To try O16, open a tenant and its **AI generation** tab; in the mock a generation id starting `0000` answers 404, `ffff` 409 and `eeee` 503, any other id 202. Ports clash with other projects: web-shell's own `keycloak:dev` also uses 8080 (stop it first, the shell's operator config expects the IdP there), and 5009 may be taken. `KEYCLOAK_PORT`, `MOCK_API_PORT` and `OPERATOR_PORT` override them, but web-shell's operator config allows only `http://localhost:5009` and `http://localhost:8080`.

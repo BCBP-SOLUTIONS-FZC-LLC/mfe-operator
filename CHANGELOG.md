@@ -8,6 +8,10 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 - A tenant tab "AI generation" (`/operator/tenants/:id/generation`, `manage:platform`): generation id, ticket reference and optional reason, a confirm dialog naming the tenant and ticket, and R&G's W-8 `POST /v1/operator/generations/:id/rematerialise` with `tenant_id` in the **body** (never `x-tenant-id`). Mock handler in `scripts/mock-operator-api.mjs`. Contract agreed with R&G on 2026-12-18; not merged or deployed on their side yet (LLM-FE-Q4).
 
+### Changed (docs)
+
+- LLD v0.3 (O16: §2, §3, §4.3, §6, §7, §8.7, §14, §18 #16 to #18, §19.4), README, ARCHITECTURE and a new `.claude/CLAUDE.md` (project guide: status, commands, layers, rules, checklist) for O16 and `1.0.0-alpha.12`.
+
 ### Changed (dependencies)
 
 - Platform packages `frontend-sdk`, `webpack-preset` and `eslint-plugin` 1.0.0-alpha.11 → 1.0.0-alpha.12 (what web-shell v0.7.0 uses).
