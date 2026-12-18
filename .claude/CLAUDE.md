@@ -5,8 +5,8 @@ Platform operator console: a Module Federation remote (`operator`, `window.__pla
 ## Status
 
 - Built: tenant directory, ownerless list, O1 departments, O2 plans and trial profiles, O3 feature flags, O4 reassign owner.
-- Built behind the dev mock only: **O16** (tenant tab "AI generation", R&G W-8). R&G's change is agreed but not merged or deployed. Do not release it before then (LLD §18 #16 to #18).
-- Platform packages (`frontend-sdk`, `webpack-preset`, `eslint-plugin`) are pinned exactly at `1.0.0-alpha.12`, never newer than web-shell's.
+- **O16** (tenant tab "AI generation", R&G W-8) is built and checked against R&G's pinned Swagger. It works only when the platform realm is live and the operator edge routes `/api/v1/operator/generations` to R&G (LLD §18 #16).
+- Platform packages (`frontend-sdk`, `webpack-preset`, `eslint-plugin`) are pinned exactly at `1.0.0-alpha.12`, never newer than web-shell's. Everything else was at its latest on 2026-12-18. `tsc` is TypeScript 7.1 (`@typescript/native`); `tsc6` is the TypeScript 6 API for tools.
 
 ## Commands
 
@@ -28,10 +28,16 @@ New screen checklist: port in `domain/repositories/ports.ts` → adapter in `inf
 - Zod runs jitless (CSP forbids `eval`). No `dangerouslySetInnerHTML`, raw storage or console output (tests forbid them).
 - A new catalogue string goes in `en.json` only; a test checks it.
 
+## Look
+
+web-shell's master CSS owns the tokens. `src/app/styles/index.css` is Tailwind's entry only; `tailwind.config.js` must stay identical to web-shell's; use the class strings in `presentation/theme/styles.ts` (card, table, fields, buttons, `btnFilter`) rather than new colours or shadows.
+
 ## Tests
 
-`test/unit` (stub services), `test/e2e` (mock API over real HTTP), `test/contract` (pinned IAM Swagger; R&G has none yet), `test/integration` (built remote), `test/browser` (Playwright, no identity), `test/smoke` (image). Unit tests run axe on new screens (colour contrast is off in happy-dom). Update the mock (`scripts/mock-operator-api.mjs`) and the e2e journey with any new route.
+`test/unit` (stub services), `test/e2e` (mock API over real HTTP), `test/contract` (pinned IAM Swagger, and R&G's OpenAPI 3.1 file for W-8; re-pin with `npm run contracts:pin` after reading the diff), `test/integration` (built remote), `test/browser` (Playwright, no identity), `test/smoke` (image), `test/unit/dependencies.test.ts` (platform packages equal and exact, pins, lockfile in sync; it fails if `VERSIONING.md` or the LLD header disagree with `package.json`). Unit tests run axe on new screens (colour contrast is off in happy-dom). Update the mock (`scripts/mock-operator-api.mjs`) and the e2e journey with any new route.
 
 ## Before a PR
 
 typecheck, lint, arch-lint, `test:ci`, build all pass; CHANGELOG entry under Unreleased (a CI check requires it); update the LLD (new section plus §19) and README/ARCHITECTURE if structure changes. Commits end with the Co-Authored-By line from the session.
+
+Dependency upgrades, the Node 26 image check and base-image bumps: [operations.md](operations.md).

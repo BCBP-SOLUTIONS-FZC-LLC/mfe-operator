@@ -5,12 +5,12 @@
 | | |
 |---|---|
 | Repository | `xpertpms/mfe-operator` (as built at v0.3: §19; the design text was written before the code and §19 wins where they differ) |
-| Status | **Implemented.** O1 to O4 and the directory are built; O16 (restart a generation run) is built behind the dev mock and waits for R&G's merge and deploy (§19.4) |
-| Version | `0.3`, 18 December 2026 (design text `0.1`, 7 December 2026) |
+| Status | **Implemented.** O1 to O4 and the directory are built; O16 (restart a generation run) is built and contract-checked against R&G's Swagger; it is usable once the operator edge routes it to R&G (§18 #16, §19.4) |
+| Version | `0.4`, 18 December 2026 (design text `0.1`, 7 December 2026) |
 | Host | `web-shell` **operator deployment** (`auth.operatorRealm`), mounting this remote at `/operator/*` with `RemoteBoundary remote="operator" module="./App"`, no props |
 | Owner domain | `iam` |
 | Platform SDK | `@bcbp-solutions-fzc-llc/frontend-sdk`, `webpack-preset`, `eslint-plugin` **`1.0.0-alpha.12`** (alpha.11 was the first with operator support; alpha.12 is what web-shell v0.7.0 pins); never newer than the shell's |
-| Runtime | React 19, React Router 7, TanStack Query 5, Tailwind 4 + daisyUI 5; Rsbuild 2; nginx on 8080 |
+| Runtime | React 19, React Router 7, TanStack Query 5, Tailwind 4 + daisyUI 5 on web-shell's master CSS; Rsbuild 2; nginx on 8080. Tooling: TypeScript 7.1 (`tsc`, with the TypeScript 6 API kept as `tsc6` for tools), rstest, Playwright 1.66; image built on Node 26 (§19.5) |
 | Screens | O1 Departments, O2 Plans and trial profiles, O3 Tenant feature-flag overrides, O4 Reassign owner, O16 Restart a generation run |
 
 ### Revision history
@@ -19,7 +19,8 @@
 |---|---|---|
 | 0.1 | 2026-12-07 | First draft, including IAM's reply of 2026-12-04 to OP-FE-Q1 to Q12 |
 | 0.2 | 2026-12-07 | As built: the console is implemented (§19 lists where the code differs from this text and why). The design text above is unchanged |
-| 0.3 | 2026-12-18 | O16, restart a lost generation run (R&G W-8): §2, §3, §4.3, §6, §7, §8.7, §9, §14, §16, §19.4. SDK packages to `1.0.0-alpha.12`. Contract agreed with R&G on 2026-12-18; not merged or deployed on their side |
+| 0.4 | 2026-12-18 | Dependencies to their latest, the master-CSS look and the Envoy local stack recorded (§12, §15.3, §19.5), dependency policy tests, upgrade runbook (`.claude/operations.md`) |
+| 0.3 | 2026-12-18 | O16, restart a lost generation run (R&G W-8): §2, §3, §4.3, §6, §7, §8.7, §9, §14, §16, §19.4. SDK packages to `1.0.0-alpha.12`. R&G's Swagger pinned and W-8 checked against it |
 
 ### Contents
 
@@ -84,7 +85,7 @@ This LLD says how the operator console is built: what it promises its host, whic
 | O2 Plans | List plans; edit a plan and its trial profiles | CAT-4, CAT-5, CAT-5a |
 | O3 Feature flags | Read and replace a tenant's flag overrides | O-9 built, not merged; O-4 |
 | O4 Reassign owner | List ownerless tenants; promote an active member | O-8 (`ownerless=true`), O-10 built, not merged; O-7 |
-| O16 AI generation | Restart a generation run that was lost (a tab on the tenant page) | R&G W-8, agreed 2026-12-18; not merged or deployed (§8.7) |
+| O16 AI generation | Restart a generation run that was lost (a tab on the tenant page) | R&G W-8, in R&G's pinned Swagger (§8.7) |
 | Console frame | Header, section navigation, operator name, environment label, sign-out | n/a |
 
 ### 2.2 Out of scope
@@ -248,7 +249,7 @@ All paths are under `/api`. The gateway accepts the platform realm only on `/api
 | CAT-4 | `GET /v1/operator/plans` | O2 | **Assumed** | Must be under the operator prefix; confirm (§18 #3) |
 | CAT-5 | `PATCH /v1/operator/plans/:code` | O2 | **Assumed** | `record_version` |
 | CAT-5a | `PATCH /v1/operator/plans/:code/trial-profiles/:profile` | O2 | Stated | Own `record_version`; `null` inherits the plan |
-| W-8 | `POST /v1/operator/generations/:id/rematerialise` | O16 | Agreed (R&G, 2026-12-18) | R&G service, not IAM. `tenant_id` in the **body**; `x-tenant-id` is not read. Not merged or deployed yet |
+| W-8 | `POST /v1/operator/generations/:id/rematerialise` | O16 | Stated (R&G Swagger, pinned 2026-12-18) | R&G service, not IAM. `tenant_id` in the **body**; `x-tenant-id` is not read. Not merged or deployed yet |
 
 ### 6.2 Response shapes
 
@@ -258,7 +259,7 @@ All paths are under `/api`. The gateway accepts the platform realm only on `/api
 | O-9 | `{ tenant_id, feature_flags, record_version, updated_at }`; `404 tenant_not_found` for unknown or offboarded | Stated |
 | O-10 | `{ items: [{ user_id, roles }], next_cursor? }`; suspended skipped; a page may be short or empty and still carry `next_cursor` | Stated |
 | CAT-6a | items with `id, code, name, is_system, is_active, record_version` | Field names partly Stated; envelope **Assumed** |
-| W-8 | request `{ tenant_id, ticket_ref, reason? }`; `202 { generation_id, artefact_id, workflow_id, rematerialised_at }`; errors `400 VALIDATION_FAILED` (with `validationErrors`), `403 OPERATOR_REQUIRED` (checked before the body), `404 ARTEFACT_NOT_FOUND`, `409 WORKFLOW_STATE_CONFLICT`, `503 WORKFLOW_ENGINE_UNAVAILABLE`; the status for an unknown or reserved `tenant_id` (`400` or `404`) is not stated, so both are mapped | Agreed |
+| W-8 | request `{ tenant_id, ticket_ref, reason? }`; `202 { generation_id, artefact_id, workflow_id, rematerialised_at }`; errors `400 VALIDATION_FAILED` (with `validationErrors`), `403 OPERATOR_REQUIRED` (checked before the body), `404 ARTEFACT_NOT_FOUND`, `409 WORKFLOW_STATE_CONFLICT`, `503 WORKFLOW_ENGINE_UNAVAILABLE`; R&G's Swagger says `400 VALIDATION_FAILED` for a sentinel or nil `tenant_id` or a bad ticket; the status for a well-formed tenant that does not exist is not stated, so both `400` and `404` are mapped | Stated |
 | CAT-4 | plans with `code`, `record_version`, `trial_profiles` (`trial_specific`, `reduced_plan`); **limit and feature field names unknown** | Partly Stated |
 
 ### 6.3 Contract rules
@@ -552,7 +553,7 @@ O-7's own error codes are not documented (§18 #2); until they are, unknown code
 
 ## 12. UI, accessibility and i18n
 
-- No platform design system is published; use local components on Tailwind and daisyUI, following `html[data-theme]`. The shell keeps the theme; the remote does not store one.
+- Look: web-shell's master CSS (`src/shared/ui/index.css`) owns the Aura tokens, base and components; this remote's `src/app/styles/index.css` is only Tailwind's entry and `tailwind.config.js` is a copy of web-shell's (§19.5). Pages follow `html[data-theme]`; the shell keeps the theme and the remote does not store one. The shared classes (card, table, fields, buttons, `btnFilter`) are in `presentation/theme/styles.ts`.
 - Fixed elements need no shell offsets: the operator deployment has no frame.
 - CSP: no inline script, no runtime CSS-in-JS, no third-party origin, self-hosted assets imported from `src/`, no `dangerouslySetInnerHTML`.
 - Accessibility target WCAG 2.1 AA: real tables with captions, labelled filters, focus trapped in dialogs and returned to the trigger, status messages in `role="status"`, state never shown by colour alone, usable at 320 px.
@@ -656,8 +657,9 @@ Vitest, happy-dom, Testing Library, Playwright. Gate 95% on statements, branches
 | Unit | Every rule both ways; mappers and schema failures; error-code mapping without case; empty-page paging; architecture, no-forbidden-hook and operator-prefix rules; i18n catalogue |
 | Integration | Built `remoteEntry.js` through a shell share scope: container name, share keys, no SDK in the bundle, CSS integrity |
 | End to end (`mockApi`) | Not-operator makes no request; search and paging; flag save; `409` flag conflict; department system protections; catalogue `409` reading `record_version`; owner reassignment with typed slug; unknown outcome after timeout; step-up with draft restore and no auto-submit; deep link without router state |
-| Contract | Adapters against pinned IAM OpenAPI fixtures (pin the commit) once available |
+| Contract | Adapters against pinned IAM Swagger; W-8 against R&G's pinned OpenAPI 3.1 file (`generations.contract.test.ts`) |
 | Browser | Production build under CSP and Trusted Types in three engines; axe |
+| Dependencies | `test/unit/dependencies.test.ts`: the platform packages are one exact version matching the peer range, `node_modules`, the lockfile, `VERSIONING.md` and this header; exact pins for the tools the pipeline compares; no floating range; lockfile and `node_modules` agree with `package.json` |
 | Shell contract | New `web-shell/test/browser` spec for a real build (`OPERATOR_DIST`, as `ME_DIST`): `useIsOperator` true, `manage:platform` true, no context, no `/me` or `/public` calls |
 | Smoke | Image: headers, `remoteEntry.js`, integrity |
 
@@ -697,9 +699,9 @@ No release date should be set until OP-G2 has one: until then no platform-realm 
 | 13 | Tenant `status` and `plan` value lists | O&M | Filters |
 | 14 | Reconcile this draft with the current `mfe-operator` repository and the IAM screen spec (O1 to O4 wireframes) | mfe-operator | Review |
 | 15 | IAM's branches are local, not pushed, reviewed or deployed; contracts can still change | IAM | Adapter freeze |
-| 16 | R&G's W-8 change (LLD rev 2.207, `tenant_id` in the body) is on a branch, not merged or deployed | R&G | O16 release |
-| 17 | Status for an unknown or reserved `tenant_id` on W-8 (`400` or `404`) | R&G | Precise O16 error text |
-| 18 | No pinned Swagger or OpenAPI for W-8, so no contract test | R&G | O16 contract test |
+| 16 | O16 is usable only when (a) the platform realm and the operator path are live (item 1), and (b) the operator edge routes `/api/v1/operator/generations` to R&G (web-shell `operator-deployment.md`). R&G's W-8 change (LLD rev 2.207) is merged on R&G `main` (`7182bf9`); check it is deployed | R&G, web-shell, platform edge | O16 release |
+| 17 | Status for a well-formed `tenant_id` that is not a tenant on W-8 (`400` or `404`); the Swagger fixes only the sentinel and nil uuid as `400` | R&G | Precise O16 error text |
+| 18 | Closed 2026-12-18: R&G's Swagger is pinned and W-8 is checked against it. Re-pin when R&G regenerates it (stream media types, replay `200`s, `PACK_UNAVAILABLE` on gate routes; none touches W-8) | mfe-operator | Nothing |
 
 **Main risk.** The console changes other customers' workspaces. The controls are server authorization and audit; the UI adds confirmation, tenant identification and honest handling of unknown outcomes.
 
@@ -738,7 +740,7 @@ The sections above are the design; this section records what the implementation 
 | Browser | `test/browser` | Chromium, Firefox and WebKit under the image's CSP and Trusted Types (`server.mjs`), no CSP report, no `/api` or `/otel` request, axe WCAG 2.1 A and AA in both colour schemes (axe cases load the page with `?nocsp`, since an injected script is refused by Trusted Types) |
 | Smoke | `test/smoke` | The nginx image: SPA rule, headers, `remoteEntry.js`, the manifest entry's integrity, `runtime.json` |
 
-Coverage gate (v0.3, 301 tests): 98.97 % statements. Unit tests also run axe (WCAG 2.1 A and AA, colour contrast off because happy-dom cannot compute it) on the O16 tab and dialog; the Playwright suite has no identity and cannot reach the tab.
+Coverage gate (v0.4, 350 tests): 98.97 % statements. Unit tests also run axe (WCAG 2.1 A and AA, colour contrast off because happy-dom cannot compute it) on the O16 tab and dialog; the Playwright suite has no identity and cannot reach the tab.
 
 Earlier (v0.2): 98.7 % statements, 96.3 % branches. Bundle (gzip): `remoteEntry.js` 5.8 KB, the remote's JS 78.6 KB, the standalone entry 164.9 KB, largest chunk 67.0 KB; the budgets in `.github/scripts/bundle-budget.mjs` are met.
 
@@ -767,4 +769,17 @@ Correction to an earlier note: O-4 **does** answer a stale version with `409 opt
 | Problem codes | `VALIDATION_FAILED`, `OPERATOR_REQUIRED`, `ARTEFACT_NOT_FOUND`, `WORKFLOW_STATE_CONFLICT`, `WORKFLOW_ENGINE_UNAVAILABLE` in `problem.ts`; `ProblemReader.invalidFields` reads the paths a `400` rejected |
 | Metrics | New `action` value `rematerialise_generation` (`docs/observability/metrics.md`) |
 | Mock | `scripts/mock-operator-api.mjs` answers W-8: `202`; generation ids starting `0000` give 404, `ffff` give 409, `eeee` give 503; a bad `tenant_id` or blank ticket gives a 400 with `validationErrors`. The local Envoy sends it to the mock (its `/` route) |
-| Status | Built and tested behind the mock. **Do not release the tab until R&G's change is merged and deployed** (§18 #16 to #18) |
+| Contract | `test/contract/swagger/llm-retrieval-generation.yaml` (R&G's whole Swagger, OpenAPI 3.1) is pinned in `PIN.json` with its SHA-256 and the R&G commit (`7182bf9`); `scripts/contracts.mjs` pins and checks it (`RG_SWAGGER` overrides the source). `generations.contract.test.ts` checks the route, the request, the 202 reader and the declared statuses |
+| Status | Built, tested and contract-checked. **Release only when the deployment dependencies in §18 #16 hold**: the platform realm and operator path are live, and the operator edge routes `/api/v1/operator/generations` to R&G |
+
+
+### 19.5 v0.4: dependencies, look and local stack
+
+| Item | As built |
+|---|---|
+| npm packages | All at their latest on 2026-12-18 (`npm outdated` empty): `@testing-library/jest-dom` 8, TypeScript 7.1.2 (`@typescript/native` provides `tsc`; `typescript` is the TypeScript 6 API package, bin `tsc6`, for typescript-eslint and other tools), `@playwright/test` 1.66.1, `dependency-cruiser` 18.9.1, Rsbuild, ESLint 10.17 and others. The platform packages stay at `1.0.0-alpha.12`: already the latest, and never newer than web-shell's. `npm audit` reports none |
+| Policy as tests | `dependencies.test.ts` (§16). Exact pins stay exact (`@playwright/test`, `dependency-cruiser`, `@opentelemetry/api`, the fonts) |
+| Image | Builder `node:26-bookworm` and runtime `nginx-unprivileged:1.31-alpine`, both pinned by digest. Verified on Node 26 and Linux: the image builds, 34 smoke tests pass against it and the unit tests pass in the builder. Trivy reports HIGH and CRITICAL findings in the nginx Alpine packages whose fixes are not in that tag yet; none is in `.trivyignore` (open: re-scan when nginx publishes) |
+| Runbook | `.claude/operations.md`: upgrading the platform packages and other dependencies, the Node 26 image check, bumping a base-image digest |
+| Look (#10) | web-shell's master CSS owns the tokens: `aura.css` and `daisyAuraBridge.css` are gone, `index.css` is Tailwind's entry, `tailwind.config.js` is the same config as web-shell's (the card shadow is `--shell-card-shadow`), `btnFilter` is added to `theme/styles.ts`, and the drawer and filters follow it |
+| Local stack (#10) | `dev/envoy/envoy.yaml` routes `/api/v1/operator/tenants*` to org-membership, `plans*` and `departments` to catalog and anything else (W-8 included) to the mock; it sets the identity headers itself as a fixed development operator. `npm run seed-iam` seeds tenants and members |

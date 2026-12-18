@@ -1,7 +1,7 @@
 # Pin base images to SHA digests for reproducible, supply-chain-safe builds.
 # CI (validate-quality.yml, "Dockerfile base image digest check") fails when a
 # FROM line uses a floating tag without @sha256.
-FROM node:26-bookworm@sha256:9f86aa4ebc43c4d83c6c53ed61ec5b969a5204c6c59af9ff36a1d566b9b6218f AS builder
+FROM node:26-bookworm@sha256:6b66aa7127c32ec7d85f8848f27144d574d5a8dae9616489ade726b912329eae AS builder
 
 WORKDIR /app
 

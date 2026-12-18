@@ -5,11 +5,11 @@ import { join } from 'node:path'
 import { describe, expect, it } from '@rstest/core'
 
 const DIR = join(__dirname, 'swagger')
-const pin = JSON.parse(readFileSync(join(DIR, 'PIN.json'), 'utf8')) as { pinnedOn: string; files: Record<string, string> }
+const pin = JSON.parse(readFileSync(join(DIR, 'PIN.json'), 'utf8')) as { pinnedOn: string; files: Record<string, string>; external: Record<string, { source: string; commit: string; pinnedOn: string }> }
 
-describe('pinned IAM Swagger', () => {
-  it('has exactly the two services this remote calls', () => {
-    expect(Object.keys(pin.files).sort()).toEqual(['iam-catalog-admin.yaml', 'iam-org-membership.yaml'])
+describe('pinned Swagger (IAM, and R&G for W-8)', () => {
+  it('has exactly the services this remote calls', () => {
+    expect(Object.keys(pin.files).sort()).toEqual(['iam-catalog-admin.yaml', 'iam-org-membership.yaml', 'llm-retrieval-generation.yaml'])
     expect(readdirSync(DIR).filter((f) => f.endsWith('.yaml')).sort()).toEqual(Object.keys(pin.files).sort())
   })
   it.each(Object.entries(pin.files))('%s matches its pinned SHA-256', (file, sha) => {
@@ -17,6 +17,9 @@ describe('pinned IAM Swagger', () => {
   })
   it('records when it was pinned', () => {
     expect(pin.pinnedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+  it('records the R&G commit and date its file was read at', () => {
+    expect(pin.external['llm-retrieval-generation.yaml']).toMatchObject({ commit: expect.stringMatching(/^[0-9a-f]{40}$/), pinnedOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) })
   })
 })
 

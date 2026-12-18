@@ -4,13 +4,38 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Added (contract)
+
+- R&G's Swagger (`llm-retrieval-generation.yaml`, OpenAPI 3.1, R&G `7182bf9`) is pinned in `test/contract/swagger/PIN.json` and `scripts/contracts.mjs` pins and checks it (`RG_SWAGGER` sets the source; a missing source is skipped). `generations.contract.test.ts` checks W-8: the route, the request against `RematerialiseRequest` (bounds the form enforces, no undeclared field), the 202 reader and the declared error statuses and codes. A change to W-8 in a re-pin now fails a test.
+
+### Changed (docs, v0.4)
+
+- LLD v0.4 (header, §12, §16, new §19.5), README, ARCHITECTURE (Look, Dependencies) and `.claude/CLAUDE.md` record the dependency update, the master-CSS look and the Envoy local stack from #10, the dependency tests and the Node 26 image check.
+
+### Added (docs)
+
+- `.claude/operations.md`: the runbook for upgrading the platform packages and other dependencies, including the Node 26 image build, smoke and Trivy steps. `.github/dependabot.yml` already pointed at it and the file did not exist.
+
+### Changed (image)
+
+- The builder base `node:26-bookworm` to digest `sha256:6b66aa7…` (the current tag). The runtime base `nginx-unprivileged:1.31-alpine` is unchanged: its tag has no newer digest, and Trivy reports HIGH and CRITICAL findings in its Alpine packages (busybox, brotli-libs and others) with fixes not yet in that image; they are not accepted in `.trivyignore`, so re-scan when nginx publishes one.
+
+### Added (dependency tests)
+
+- `test/unit/dependencies.test.ts` (49 checks): the three platform packages are one exact version and match the peer range, `node_modules`, the lockfile, `VERSIONING.md` and the LLD header; the tools the pipeline compares are exact pins; no floating range; the TypeScript aliases, React majors, Node engine and `happy-dom` override hold; the lockfile root matches `package.json` and every installed direct dependency matches its pin or major.
+
+### Changed (dependencies, 2026-12-18)
+
+- npm packages to their latest: `@playwright/test` 1.64.1 → 1.66.1, `dependency-cruiser` 18.7.0 → 18.9.1, `@fontsource-variable/geist` 5.3.0 → 5.3.1 and `inter` 5.3.0 → 5.3.2 (all exact pins), `@testing-library/jest-dom` 7 → 8 (major), TypeScript 7 (`@typescript/native`) 7.0 → 7.1.2, `@rsbuild/core` 2.3.10, `eslint` 10.17, `typescript-eslint` 8.76, `@tanstack/react-query` 5.108.8, `react-router-dom` 7.18.8, `postcss` 8.5.35, `@testing-library/user-event` 14.6.15, `@types/node` 26.6.12, `@types/react` 19.3.4. The platform packages stay at `1.0.0-alpha.12` (already the latest, and never newer than web-shell's). Typecheck, lint, arch-lint, 301 tests, build, bundle budget and the Playwright suite in three engines pass; `npm audit` reports 0 vulnerabilities.
+
 ### Added (O16, restart a lost generation run)
 
-- A tenant tab "AI generation" (`/operator/tenants/:id/generation`, `manage:platform`): generation id, ticket reference and optional reason, a confirm dialog naming the tenant and ticket, and R&G's W-8 `POST /v1/operator/generations/:id/rematerialise` with `tenant_id` in the **body** (never `x-tenant-id`). Mock handler in `scripts/mock-operator-api.mjs`. Contract agreed with R&G on 2026-12-18; not merged or deployed on their side yet (LLM-FE-Q4).
+- A tenant tab "AI generation" (`/operator/tenants/:id/generation`, `manage:platform`): generation id, ticket reference and optional reason, a confirm dialog naming the tenant and ticket, and R&G's W-8 `POST /v1/operator/generations/:id/rematerialise` with `tenant_id` in the **body** (never `x-tenant-id`). Mock handler in `scripts/mock-operator-api.mjs`. Contract agreed with R&G on 2026-12-18 and now in R&G's pinned Swagger (LLM-FE-Q4); usable once the platform realm is live and the operator edge routes `/api/v1/operator/generations` to R&G.
 
 ### Changed (docs)
 
 - LLD v0.3 (O16: §2, §3, §4.3, §6, §7, §8.7, §14, §18 #16 to #18, §19.4), README, ARCHITECTURE and a new `.claude/CLAUDE.md` (project guide: status, commands, layers, rules, checklist) for O16 and `1.0.0-alpha.12`.
+- LLD (§6, §16, §18 #16 to #18, §19.4), README, ARCHITECTURE and `.claude/CLAUDE.md`: O16's deployment dependency is the platform realm plus the operator edge routing `/api/v1/operator/generations` to R&G; R&G's W-8 change is merged on R&G `main`.
 
 ### Changed (dependencies)
 
