@@ -205,7 +205,7 @@ function DepartmentsView({ restored }: { restored: DeptCommand | undefined }) {
                 <input className={input} value={dialog.code} aria-invalid={duplicate} aria-describedby={duplicate ? 'dept-code-error' : undefined} onChange={(e) => setDialog({ ...dialog, code: e.target.value })} />
               </label>
               {duplicate && (
-                <span id="dept-code-error" role="alert" className="text-error">
+                <span id="dept-code-error" role="alert" className="text-status-error">
                   {t('errors.duplicateCode')}
                 </span>
               )}
