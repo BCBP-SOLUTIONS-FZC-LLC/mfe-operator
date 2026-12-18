@@ -18,6 +18,9 @@ export const sectionTitle = 'text-base font-semibold text-aura-text'
 // `bg-aura-secondary` (the violet that passes WCAG 2.1 AA with white text), as mfe-dashboard's primary button.
 export const btnPrimary =
   'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-aura-secondary px-4 py-2 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none'
+/** The Filters button: the outline button with the filter colour on its text and border. */
+export const btnFilter =
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[var(--shell-filter-color,#8b5cf6)] bg-aura-surface px-3 py-1.5 text-sm font-medium text-[var(--shell-filter-color,#8b5cf6)] transition-colors hover:bg-aura-hover disabled:cursor-not-allowed disabled:opacity-50'
 export const btnOutline =
   'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-aura-border bg-aura-surface px-3 py-1.5 text-sm font-medium text-aura-text transition-colors hover:bg-aura-hover disabled:cursor-not-allowed disabled:opacity-50'
 // The filter drawer's form, as mfe-admin's: a group of fields under a small uppercase legend.

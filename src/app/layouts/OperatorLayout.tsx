@@ -54,7 +54,7 @@ export default function OperatorLayout() {
       <a href="#main" className="sr-only focus:not-sr-only">
         {t('frame.skip')}
       </a>
-      <header className="flex items-center justify-between gap-4 border-b border-base-300 px-4 py-3">
+      <header className="flex items-center justify-between gap-4 border-b border-aura-border px-4 py-3">
         <div className="flex items-center gap-3">
           <button type="button" className="btn btn-ghost btn-sm lg:hidden" aria-expanded={open} aria-controls="console-nav" onClick={() => setOpen((v) => !v)}>
             {t('frame.menu')}
@@ -70,7 +70,7 @@ export default function OperatorLayout() {
         </div>
       </header>
       <div className="lg:flex">
-        <nav id="console-nav" aria-label={t('nav.label')} className={`${open ? 'block' : 'hidden'} border-b border-base-300 p-4 lg:block lg:w-56 lg:border-b-0 lg:border-e`}>
+        <nav id="console-nav" aria-label={t('nav.label')} className={`${open ? 'block' : 'hidden'} border-b border-aura-border p-4 lg:block lg:w-56 lg:border-b-0 lg:border-e`}>
           <ul className="menu w-full">
             {SECTIONS.map((s) => (
               <li key={s.to}>
