@@ -4,6 +4,10 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Changed (contract)
+
+- Re-pinned R&G's Swagger to R&G `998d7fe` (LLD rev 2.208, sha256 `6bd4e52…`). W-8 is unchanged and `generations.contract.test.ts` passes without edits; the other changes are drafting routes, replay `200`s and `section_version_no`, none of which this remote calls.
+
 ### Added (contract)
 
 - R&G's Swagger (`llm-retrieval-generation.yaml`, OpenAPI 3.1, R&G `7182bf9`) is pinned in `test/contract/swagger/PIN.json` and `scripts/contracts.mjs` pins and checks it (`RG_SWAGGER` sets the source; a missing source is skipped). `generations.contract.test.ts` checks W-8: the route, the request against `RematerialiseRequest` (bounds the form enforces, no undeclared field), the 202 reader and the declared error statuses and codes. A change to W-8 in a re-pin now fails a test.
