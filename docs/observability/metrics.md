@@ -16,7 +16,7 @@ Inside web-shell the SDK takes `domain` from this remote's manifest `ownerDomain
 
 | Metric | Type | Labels (allowed values) | Meaning |
 |---|---|---|---|
-| `iam_operator_actions_total` | counter | `action` (`save_flags`, `reassign_owner`, `create_department`, `rename_department`, `retire_department`, `restore_department`, `update_plan`, `update_trial_profile`), `outcome` (`success`, `failure`, `error`) | Operator writes that finished. `failure` is a rejection (a rule, a 4xx, a lost race); `error` is a fault or an unknown result (5xx, network, timeout) |
+| `iam_operator_actions_total` | counter | `action` (`save_flags`, `reassign_owner`, `create_department`, `rename_department`, `retire_department`, `restore_department`, `update_plan`, `update_trial_profile`, `rematerialise_generation`), `outcome` (`success`, `failure`, `error`) | Operator writes that finished. `failure` is a rejection (a rule, a 4xx, a lost race); `error` is a fault or an unknown result (5xx, network, timeout) |
 | `iam_operator_loads_total` | counter | `resource` (`tenants`, `flags`, `members`, `departments`, `plans`), `outcome` (`success`, `error`) | Data loads that finished, by resource and outcome (`error` is an API, network or timeout fault) |
 | `iam_operator_load_duration_seconds` | histogram | `resource` (`tenants`, `flags`, `members`, `departments`, `plans`) | Time from starting a load to its result |
 

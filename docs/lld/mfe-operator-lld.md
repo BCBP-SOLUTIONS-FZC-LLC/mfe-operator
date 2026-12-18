@@ -4,14 +4,14 @@
 
 | | |
 |---|---|
-| Repository | `xpertpms/mfe-operator` (its current content was **not read** for this draft; see §1.3) |
-| Status | **Draft design for review.** Written from documents and from the shell and SDK code, not from `mfe-operator` code |
-| Version | `0.1`, 7 December 2026 |
+| Repository | `xpertpms/mfe-operator` (as built at v0.3: §19; the design text was written before the code and §19 wins where they differ) |
+| Status | **Implemented.** O1 to O4 and the directory are built; O16 (restart a generation run) is built behind the dev mock and waits for R&G's merge and deploy (§19.4) |
+| Version | `0.3`, 18 December 2026 (design text `0.1`, 7 December 2026) |
 | Host | `web-shell` **operator deployment** (`auth.operatorRealm`), mounting this remote at `/operator/*` with `RemoteBoundary remote="operator" module="./App"`, no props |
 | Owner domain | `iam` |
-| Platform SDK | `@bcbp-solutions-fzc-llc/frontend-sdk`, `webpack-preset`, `eslint-plugin` **`1.0.0-alpha.11`** (the first version with operator support); never newer than the shell's |
+| Platform SDK | `@bcbp-solutions-fzc-llc/frontend-sdk`, `webpack-preset`, `eslint-plugin` **`1.0.0-alpha.12`** (alpha.11 was the first with operator support; alpha.12 is what web-shell v0.7.0 pins); never newer than the shell's |
 | Runtime | React 19, React Router 7, TanStack Query 5, Tailwind 4 + daisyUI 5; Rsbuild 2; nginx on 8080 |
-| Screens | O1 Departments, O2 Plans and trial profiles, O3 Tenant feature-flag overrides, O4 Reassign owner |
+| Screens | O1 Departments, O2 Plans and trial profiles, O3 Tenant feature-flag overrides, O4 Reassign owner, O16 Restart a generation run |
 
 ### Revision history
 
@@ -19,6 +19,7 @@
 |---|---|---|
 | 0.1 | 2026-12-07 | First draft, including IAM's reply of 2026-12-04 to OP-FE-Q1 to Q12 |
 | 0.2 | 2026-12-07 | As built: the console is implemented (§19 lists where the code differs from this text and why). The design text above is unchanged |
+| 0.3 | 2026-12-18 | O16, restart a lost generation run (R&G W-8): §2, §3, §4.3, §6, §7, §8.7, §9, §14, §16, §19.4. SDK packages to `1.0.0-alpha.12`. Contract agreed with R&G on 2026-12-18; not merged or deployed on their side |
 
 ### Contents
 
@@ -83,6 +84,7 @@ This LLD says how the operator console is built: what it promises its host, whic
 | O2 Plans | List plans; edit a plan and its trial profiles | CAT-4, CAT-5, CAT-5a |
 | O3 Feature flags | Read and replace a tenant's flag overrides | O-9 built, not merged; O-4 |
 | O4 Reassign owner | List ownerless tenants; promote an active member | O-8 (`ownerless=true`), O-10 built, not merged; O-7 |
+| O16 AI generation | Restart a generation run that was lost (a tab on the tenant page) | R&G W-8, agreed 2026-12-18; not merged or deployed (§8.7) |
 | Console frame | Header, section navigation, operator name, environment label, sign-out | n/a |
 
 ### 2.2 Out of scope
@@ -98,6 +100,7 @@ This LLD says how the operator console is built: what it promises its host, whic
 | Workflow global modules and starters | Not under `/api/v1/operator/*`, so an operator token cannot reach them |
 | Member names in O4 | No operator-scope name read (§18 #6) |
 | Operator audit viewer | No operator audit route |
+| Any other R&G (LLM) route | W-8 is R&G's only operator route; every other R&G route is tenant-scoped and refuses a platform-realm token (§8.7) |
 
 ---
 
@@ -114,7 +117,7 @@ src/
 │   ├── layouts/                 OperatorLayout, OperatorGate, per-page error boundary
 │   └── bootstrap/               main.tsx (standalone entry)
 ├── presentation/
-│   ├── pages/                   TenantsPage, TenantPage (FlagsTab, OwnerTab), OwnerlessPage,
+│   ├── pages/                   TenantsPage, TenantPage (FlagsTab, OwnerTab, GenerationTab), OwnerlessPage,
 │   │                            DepartmentsPage, PlansPage, PlanPage, NotFoundPage
 │   ├── components/              DataTable, ConfirmDialog, ConflictDialog, ProblemPanel,
 │   │                            TenantHeader, ShortId, TriStateToggle, EnvironmentBadge
@@ -128,9 +131,10 @@ src/
 │   ├── entities/                Tenant, FlagOverrides, Member, Department, Plan, TrialProfile
 │   ├── rules/                   operator-rules.ts (pure plan* functions)
 │   ├── events/                  action and load names, OperatorTelemetry
-│   └── repositories/            TenantDirectoryPort, TenantAdminPort, CatalogPort
+│   └── repositories/            TenantDirectoryPort, TenantAdminPort, CatalogPort, GenerationsPort
 ├── infrastructure/
 │   ├── api/                     tenantDirectory.http.ts, tenantAdmin.http.ts, catalog.http.ts,
+│   │                            generations.http.ts (W-8),
 │   │                            dto.ts, mappers.ts, problem.ts
 │   ├── telemetry/               metrics.ts
 │   └── configuration/           messages.ts, locales/en.json
@@ -184,6 +188,7 @@ This is the SemVer surface. A change to any row is MAJOR.
 | `tenants/:tenantId` | redirect to `…/flags` | n/a | |
 | `tenants/:tenantId/flags` | TenantPage, FlagsTab | `/operator/tenants/:tenantId/flags` | O3 |
 | `tenants/:tenantId/owner` | TenantPage, OwnerTab | `/operator/tenants/:tenantId/owner` | O4 |
+| `tenants/:tenantId/generation` | TenantPage, GenerationTab | `/operator/tenants/:tenantId/generation` | O16 |
 | `ownerless` | OwnerlessPage | `/operator/ownerless` | O4 list |
 | `departments` | DepartmentsPage | `/operator/departments` | O1 |
 | `plans` | PlansPage | `/operator/plans` | O2 |
@@ -243,6 +248,7 @@ All paths are under `/api`. The gateway accepts the platform realm only on `/api
 | CAT-4 | `GET /v1/operator/plans` | O2 | **Assumed** | Must be under the operator prefix; confirm (§18 #3) |
 | CAT-5 | `PATCH /v1/operator/plans/:code` | O2 | **Assumed** | `record_version` |
 | CAT-5a | `PATCH /v1/operator/plans/:code/trial-profiles/:profile` | O2 | Stated | Own `record_version`; `null` inherits the plan |
+| W-8 | `POST /v1/operator/generations/:id/rematerialise` | O16 | Agreed (R&G, 2026-12-18) | R&G service, not IAM. `tenant_id` in the **body**; `x-tenant-id` is not read. Not merged or deployed yet |
 
 ### 6.2 Response shapes
 
@@ -252,6 +258,7 @@ All paths are under `/api`. The gateway accepts the platform realm only on `/api
 | O-9 | `{ tenant_id, feature_flags, record_version, updated_at }`; `404 tenant_not_found` for unknown or offboarded | Stated |
 | O-10 | `{ items: [{ user_id, roles }], next_cursor? }`; suspended skipped; a page may be short or empty and still carry `next_cursor` | Stated |
 | CAT-6a | items with `id, code, name, is_system, is_active, record_version` | Field names partly Stated; envelope **Assumed** |
+| W-8 | request `{ tenant_id, ticket_ref, reason? }`; `202 { generation_id, artefact_id, workflow_id, rematerialised_at }`; errors `400 VALIDATION_FAILED` (with `validationErrors`), `403 OPERATOR_REQUIRED` (checked before the body), `404 ARTEFACT_NOT_FOUND`, `409 WORKFLOW_STATE_CONFLICT`, `503 WORKFLOW_ENGINE_UNAVAILABLE`; the status for an unknown or reserved `tenant_id` (`400` or `404`) is not stated, so both are mapped | Agreed |
 | CAT-4 | plans with `code`, `record_version`, `trial_profiles` (`trial_specific`, `reduced_plan`); **limit and feature field names unknown** | Partly Stated |
 
 ### 6.3 Contract rules
@@ -334,6 +341,10 @@ interface TenantAdminPort {
   reassignOwner(tenantId: string, userId: string): Promise<void>
 }
 
+interface GenerationsPort {
+  rematerialise(tenantId: string, generationId: string, ticketRef: string, reason?: string): Promise<Rematerialised>
+}
+
 interface CatalogPort {
   listDepartments(activeOnly: boolean, signal: AbortSignal): Promise<readonly Department[]>
   createDepartment(input: { code: string; name: string }): Promise<Department>
@@ -359,6 +370,7 @@ Pure functions returning `{ ok: true, request }` or `{ ok: false, failure }`. Th
 | `planPlanPatch` | `no-change`, `version-missing` | Changed fields only |
 | `planTrialProfilePatch` | `profile-not-editable` (`full_plan`, `custom`), `no-change` | Changed fields; `null` for inherit |
 | `planOwnerReassign` | `tenant-unidentified`, `tenant-not-ownerless` (§8.4), `member-required`, `already-owner` | O-7 call |
+| `planRematerialise` / `rematerialiseFailures` | `no-tenant`, `bad-id` (not a UUID), `bad-ticket` (blank or over 128 after trimming), `bad-reason` (over 512); the second function returns every failure so the form marks all fields | W-8 request, every field trimmed, an empty reason left out |
 
 `code` and `is_system` are never put in an update body (the service answers `422 FIELD_IMMUTABLE`).
 
@@ -453,6 +465,17 @@ There is no delete control.
 7. **Field descriptors.** The editor is driven by a table `{ key, labelKey, type: 'int' | 'bool' | 'enum' | 'text', min?, max?, options? }` in `domain/`. Filling it needs Catalog's OpenAPI (§18 #4). **O2 is not built until then**; no field names are guessed.
 
 ---
+
+### 8.7 O16 — Restart a generation run
+
+A tab on the tenant page ("AI generation", beside Flags and Owner); no sidebar link. Origin: LLM screen spec O16, question LLM-FE-Q4.
+
+1. The tenant is the page's (name and slug shown), never typed. Fields: generation id (required UUID, trimmed), ticket reference (1 to 128 characters after trimming), reason (optional, at most 512).
+2. **Restart generation** validates, then opens a confirm dialog: "Restart generation {id} for {tenant name}? This is recorded as cross-tenant access with ticket {ticket}." Step-up first if needed; a draft survives the redirect, the form returns filled and the dialog reopens, and nothing is sent until the operator confirms again.
+3. W-8 carries `tenant_id` in the body. An operator's platform-realm token has no tenant, the SDK drops identity headers and the gateway strips them, so `x-tenant-id` is never set (the `no-identity-headers` lint rule flags it).
+4. `202`: "Restarted at {time} (workflow {id})" with Copy, and the form is cleared so a second press cannot resend. `Idempotency-Key` is sent by default and ignored by R&G; a repeat while the workflow is live is a `409`.
+5. Errors: `400` lists the rejected fields by name (never the server's text), `403` "Operator access required", `404` "No generation with that id in this tenant", `409` "This run can't be restarted…", `503` "The generation engine is unreachable — try again". A `503` is an unknown result to `useGuardedMutation`, but the screen keeps the error and shows its message; the dialog stays open and the same request can be repeated.
+6. Permission `manage:platform` (a hint; R&G checks the operator role). Metric action `rematerialise_generation`.
 
 ## 9. Authorization and step-up
 
@@ -549,7 +572,7 @@ Tier 3 metrics with prefix `iam_operator_` (domain `iam`, service `operator`).
 | `iam_operator_loads_total` | counter | `resource`, `outcome` |
 | `iam_operator_load_duration_seconds` | histogram | `resource` |
 
-`action`: `save_flags`, `reassign_owner`, `create_department`, `rename_department`, `retire_department`, `restore_department`, `update_plan`, `update_trial_profile`. `resource`: `tenants`, `flags`, `members`, `departments`, `plans`. Tenant IDs, user IDs and slugs are **never** labels.
+`action`: `save_flags`, `reassign_owner`, `create_department`, `rename_department`, `retire_department`, `restore_department`, `update_plan`, `update_trial_profile`, `rematerialise_generation`. `resource`: `tenants`, `flags`, `members`, `departments`, `plans`. Tenant IDs, user IDs and slugs are **never** labels.
 
 Logs: one `warn` per failed load or write, with route template, `error_code` and request ID. No member lists, flag values or names. HTTP spans and client metrics come from the SDK. The server-side audit log is the record of who did what; browser telemetry is not.
 
@@ -563,6 +586,7 @@ Logs: one `warn` per failed load or write, with route template, `error_code` and
 | Authorization | Server-side only; UI checks are hints |
 | Tokens and identity headers | Never read or set; `no-identity-headers` lint |
 | Wrong-tenant writes | Writes need a resolved tenant name; confirm dialogs show it; owner reassignment needs the slug typed |
+| Cross-tenant calls to R&G | W-8 names the tenant in the body, never as a header; the operator role is checked before the body; the ticket reference is recorded server-side as cross-tenant access; no tenant, generation or ticket value is a metric label |
 | Shared device | The shell unmounts the app on sign-out; query cache cleared; drafts removed by the SDK |
 | Untrusted text | Tenant and department names rendered escaped |
 | Session | 30-minute idle timeout (shell config), 8-hour maximum (realm) |
@@ -623,7 +647,7 @@ SemVer on §4. Shell upgrades the SDK first, then this remote. Release order: we
 
 ## 16. Testing
 
-Vitest, happy-dom, Testing Library, Playwright. Gate 95% on statements, branches, functions and lines.
+Vitest, happy-dom, Testing Library, Playwright. Gate 95% on statements, branches, functions and lines (the suite is rstest, not Vitest; §19.2).
 
 **Test harness note.** `createTestPlatform` always supplies a session context, which an operator never has. Operator component tests set `workspace: { realm: 'bcbp-platform', trial: false, operator: true }` and `config.auth.operatorRealm`, then wrap with their own `PlatformProvider` whose value has **no `context`**.
 
@@ -673,6 +697,9 @@ No release date should be set until OP-G2 has one: until then no platform-realm 
 | 13 | Tenant `status` and `plan` value lists | O&M | Filters |
 | 14 | Reconcile this draft with the current `mfe-operator` repository and the IAM screen spec (O1 to O4 wireframes) | mfe-operator | Review |
 | 15 | IAM's branches are local, not pushed, reviewed or deployed; contracts can still change | IAM | Adapter freeze |
+| 16 | R&G's W-8 change (LLD rev 2.207, `tenant_id` in the body) is on a branch, not merged or deployed | R&G | O16 release |
+| 17 | Status for an unknown or reserved `tenant_id` on W-8 (`400` or `404`) | R&G | Precise O16 error text |
+| 18 | No pinned Swagger or OpenAPI for W-8, so no contract test | R&G | O16 contract test |
 
 **Main risk.** The console changes other customers' workspaces. The controls are server authorization and audit; the UI adds confirmation, tenant identification and honest handling of unknown outcomes.
 
@@ -711,7 +738,9 @@ The sections above are the design; this section records what the implementation 
 | Browser | `test/browser` | Chromium, Firefox and WebKit under the image's CSP and Trusted Types (`server.mjs`), no CSP report, no `/api` or `/otel` request, axe WCAG 2.1 A and AA in both colour schemes (axe cases load the page with `?nocsp`, since an injected script is refused by Trusted Types) |
 | Smoke | `test/smoke` | The nginx image: SPA rule, headers, `remoteEntry.js`, the manifest entry's integrity, `runtime.json` |
 
-Coverage gate: 98.7 % statements, 96.3 % branches. Bundle (gzip): `remoteEntry.js` 5.8 KB, the remote's JS 78.6 KB, the standalone entry 164.9 KB, largest chunk 67.0 KB; the budgets in `.github/scripts/bundle-budget.mjs` are met.
+Coverage gate (v0.3, 301 tests): 98.97 % statements. Unit tests also run axe (WCAG 2.1 A and AA, colour contrast off because happy-dom cannot compute it) on the O16 tab and dialog; the Playwright suite has no identity and cannot reach the tab.
+
+Earlier (v0.2): 98.7 % statements, 96.3 % branches. Bundle (gzip): `remoteEntry.js` 5.8 KB, the remote's JS 78.6 KB, the standalone entry 164.9 KB, largest chunk 67.0 KB; the budgets in `.github/scripts/bundle-budget.mjs` are met.
 
 ### 19.3 What the build confirmed or changed in §18
 
@@ -728,3 +757,14 @@ Coverage gate: 98.7 % statements, 96.3 % branches. Bundle (gzip): `remoteEntry.j
 | 14 | Done by this section. |
 
 Correction to an earlier note: O-4 **does** answer a stale version with `409 optimistic_lock_conflict`, and the version comes from O-9 (IAM reply of 2026-12-04, Q8 and Q10), so the lost-race handling is on a stated contract. What stays open is only that IAM's code is on local branches, not pushed, reviewed or deployed (item 15).
+
+### 19.4 v0.3: O16 and SDK alpha.12
+
+| Item | As built |
+|---|---|
+| SDK | `frontend-sdk`, `webpack-preset` and `eslint-plugin` `1.0.0-alpha.12`, the version web-shell v0.7.0 pins. One new transitive dev dependency (`web-vitals`); `npm audit --omit=dev` reports none |
+| O16 | `GenerationTab` (a tab of `TenantPage`), `generations.http.ts` (`createGenerationsAdapter`, answer checked with a Zod schema), `GenerationsPort` in `OperatorServices.generations`, `planRematerialise`, route `tenants/:tenantId/generation` |
+| Problem codes | `VALIDATION_FAILED`, `OPERATOR_REQUIRED`, `ARTEFACT_NOT_FOUND`, `WORKFLOW_STATE_CONFLICT`, `WORKFLOW_ENGINE_UNAVAILABLE` in `problem.ts`; `ProblemReader.invalidFields` reads the paths a `400` rejected |
+| Metrics | New `action` value `rematerialise_generation` (`docs/observability/metrics.md`) |
+| Mock | `scripts/mock-operator-api.mjs` answers W-8: `202`; generation ids starting `0000` give 404, `ffff` give 409, `eeee` give 503; a bad `tenant_id` or blank ticket gives a 400 with `validationErrors`. The local Envoy sends it to the mock (its `/` route) |
+| Status | Built and tested behind the mock. **Do not release the tab until R&G's change is merged and deployed** (§18 #16 to #18) |

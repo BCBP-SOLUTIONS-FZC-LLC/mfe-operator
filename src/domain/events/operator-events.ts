@@ -1,5 +1,5 @@
 /** Metric label values (LLD §13). Never tenant IDs, user IDs or slugs. */
-export const ACTIONS = ['save_flags', 'reassign_owner', 'create_department', 'rename_department', 'retire_department', 'restore_department', 'update_plan', 'update_trial_profile'] as const
+export const ACTIONS = ['save_flags', 'reassign_owner', 'create_department', 'rename_department', 'retire_department', 'restore_department', 'update_plan', 'update_trial_profile', 'rematerialise_generation'] as const
 export type OperatorAction = (typeof ACTIONS)[number]
 export const RESOURCES = ['tenants', 'flags', 'members', 'departments', 'plans'] as const
 export type OperatorResource = (typeof RESOURCES)[number]

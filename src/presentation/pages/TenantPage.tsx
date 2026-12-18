@@ -30,6 +30,9 @@ export default function TenantPage({ children }: { children: (c: TenantContext) 
         <NavLink className="tab" to={`/operator/tenants/${tenantId}/owner${suffix}`} state={state}>
           {t('tenant.tab.owner')}
         </NavLink>
+        <NavLink className="tab" to={`/operator/tenants/${tenantId}/generation${suffix}`} state={state}>
+          {t('tenant.tab.generation')}
+        </NavLink>
       </nav>
       <div className="mt-4">{loading ? null : children({ tenantId, tenant })}</div>
     </section>

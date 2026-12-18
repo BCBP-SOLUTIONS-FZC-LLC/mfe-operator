@@ -1,14 +1,15 @@
-// What the screens call: the three ports, the telemetry port and the problem reader. The composition
+// What the screens call: the four ports, the telemetry port and the problem reader. The composition
 // root (app/providers) supplies the HTTP adapters; a test supplies its own.
 import { createContext, useContext } from 'react'
 import type { ProblemReader } from '../../application/ports/problems'
 import type { OperatorTelemetry } from '../../domain/events/operator-events'
-import type { CatalogPort, TenantAdminPort, TenantDirectoryPort } from '../../domain/repositories/ports'
+import type { CatalogPort, GenerationsPort, TenantAdminPort, TenantDirectoryPort } from '../../domain/repositories/ports'
 
 export interface OperatorServices {
   readonly directory: TenantDirectoryPort
   readonly admin: TenantAdminPort
   readonly catalog: CatalogPort
+  readonly generations: GenerationsPort
   readonly telemetry: OperatorTelemetry
   readonly problems: ProblemReader
 }

@@ -16,6 +16,8 @@ export interface ProblemReader {
   currentRecordVersion(error: unknown): number | undefined
   /** A write that may or may not have taken effect (timeout, network, 5xx): re-read before trying again. */
   isOutcomeUnknown(error: unknown): boolean
+  /** The JSON paths of the fields a `400` rejected (`validationErrors[].field`); empty for any other failure. */
+  invalidFields(error: unknown): readonly string[]
   /** The metric outcome of a failed write; undefined when the caller aborted. */
   outcomeOf(error: unknown): Exclude<Outcome, 'success'> | undefined
 }

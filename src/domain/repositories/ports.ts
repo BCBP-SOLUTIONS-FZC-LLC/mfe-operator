@@ -25,6 +25,19 @@ export interface TenantAdminPort {
   reassignOwner(tenantId: string, userId: string): Promise<void>
 }
 
+/** The result of W-8: the restarted run's workflow. */
+export interface Rematerialised {
+  readonly generationId: string
+  readonly artefactId: string
+  readonly workflowId: string
+  readonly rematerialisedAt: string
+}
+
+/** R&G's only operator route (W-8). The target tenant travels in the body, never as a header. */
+export interface GenerationsPort {
+  rematerialise(tenantId: string, generationId: string, ticketRef: string, reason?: string): Promise<Rematerialised>
+}
+
 export interface CatalogPort {
   listDepartments(activeOnly: boolean, signal: AbortSignal, fresh?: boolean): Promise<readonly Department[]>
   createDepartment(input: { code: string; name: string }): Promise<Department>
