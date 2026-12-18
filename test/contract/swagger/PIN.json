@@ -5,12 +5,12 @@
   "files": {
     "iam-org-membership.yaml": "aca5fb1ffe4084f5d48ee2f1b56c0460686b5cca35837cddf535d63e3c7740d2",
     "iam-catalog-admin.yaml": "90b1bcce7e1ee3f76fafb38f7ba822e0dbdc4e688d523e35f624e286c5e3950c",
-    "llm-retrieval-generation.yaml": "647f89c869501cb9d5ed392cb10d1fb0431bd11a52a6cdec4097543d3bc36c5a"
+    "llm-retrieval-generation.yaml": "6bd4e520b1ad67c32467fcf4528b222bdd18c3b3d1428f2d4da642792959a068"
   },
   "external": {
     "llm-retrieval-generation.yaml": {
       "source": "llm-retrieval-generation docs/swagger/swagger.yaml",
-      "commit": "7182bf96defc11df488662d8e6ac17fff9c4a0cf",
+      "commit": "998d7fe2a59467dc3e9173ea1e7ecba589134903",
       "pinnedOn": "2026-12-18"
     }
   }

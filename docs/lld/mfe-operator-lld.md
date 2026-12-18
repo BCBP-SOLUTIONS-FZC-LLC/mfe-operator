@@ -699,7 +699,7 @@ No release date should be set until OP-G2 has one: until then no platform-realm 
 | 13 | Tenant `status` and `plan` value lists | O&M | Filters |
 | 14 | Reconcile this draft with the current `mfe-operator` repository and the IAM screen spec (O1 to O4 wireframes) | mfe-operator | Review |
 | 15 | IAM's branches are local, not pushed, reviewed or deployed; contracts can still change | IAM | Adapter freeze |
-| 16 | O16 is usable only when (a) the platform realm and the operator path are live (item 1), and (b) the operator edge routes `/api/v1/operator/generations` to R&G (web-shell `operator-deployment.md`). R&G's W-8 change (LLD rev 2.207) is merged on R&G `main` (`7182bf9`); check it is deployed | R&G, web-shell, platform edge | O16 release |
+| 16 | O16 is usable only when (a) the platform realm and the operator path are live (item 1), and (b) the operator edge routes `/api/v1/operator/generations` to R&G (web-shell `operator-deployment.md`). R&G's W-8 change (LLD rev 2.207) is merged on R&G `main` (`7182bf9`; Swagger re-pinned at `998d7fe`, rev 2.208, W-8 unchanged); check it is deployed | R&G, web-shell, platform edge | O16 release |
 | 17 | Status for a well-formed `tenant_id` that is not a tenant on W-8 (`400` or `404`); the Swagger fixes only the sentinel and nil uuid as `400` | R&G | Precise O16 error text |
 | 18 | Closed 2026-12-18: R&G's Swagger is pinned and W-8 is checked against it. Re-pin when R&G regenerates it (stream media types, replay `200`s, `PACK_UNAVAILABLE` on gate routes; none touches W-8) | mfe-operator | Nothing |
 
@@ -769,7 +769,7 @@ Correction to an earlier note: O-4 **does** answer a stale version with `409 opt
 | Problem codes | `VALIDATION_FAILED`, `OPERATOR_REQUIRED`, `ARTEFACT_NOT_FOUND`, `WORKFLOW_STATE_CONFLICT`, `WORKFLOW_ENGINE_UNAVAILABLE` in `problem.ts`; `ProblemReader.invalidFields` reads the paths a `400` rejected |
 | Metrics | New `action` value `rematerialise_generation` (`docs/observability/metrics.md`) |
 | Mock | `scripts/mock-operator-api.mjs` answers W-8: `202`; generation ids starting `0000` give 404, `ffff` give 409, `eeee` give 503; a bad `tenant_id` or blank ticket gives a 400 with `validationErrors`. The local Envoy sends it to the mock (its `/` route) |
-| Contract | `test/contract/swagger/llm-retrieval-generation.yaml` (R&G's whole Swagger, OpenAPI 3.1) is pinned in `PIN.json` with its SHA-256 and the R&G commit (`7182bf9`); `scripts/contracts.mjs` pins and checks it (`RG_SWAGGER` overrides the source). `generations.contract.test.ts` checks the route, the request, the 202 reader and the declared statuses |
+| Contract | `test/contract/swagger/llm-retrieval-generation.yaml` (R&G's whole Swagger, OpenAPI 3.1) is pinned in `PIN.json` with its SHA-256 and the R&G commit (`998d7fe`, rev 2.208); `scripts/contracts.mjs` pins and checks it (`RG_SWAGGER` overrides the source). `generations.contract.test.ts` checks the route, the request, the 202 reader and the declared statuses |
 | Status | Built, tested and contract-checked. **Release only when the deployment dependencies in §18 #16 hold**: the platform realm and operator path are live, and the operator edge routes `/api/v1/operator/generations` to R&G |
 
 
