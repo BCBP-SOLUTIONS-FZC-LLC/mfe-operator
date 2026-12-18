@@ -37,7 +37,7 @@ Every write goes through it, and nothing else may send one.
 
 ## Screens
 
-The directory and ownerless lists, a tenant page with tabs **Feature flags** (O3), **Owner** (O4) and **AI generation** (O16), then Departments (O1) and Plans (O2). O16 (`GenerationTab`, `generations.http.ts`) restarts a lost generation run through R&G's W-8. It has the same write path as the others (`useGuardedMutation`, draft restored after a step-up, a confirm dialog naming the tenant) and keeps a 5xx's own message even though the guard calls it an unknown result. It is built behind the mock; R&G's change is agreed but not yet merged or deployed, so it must not ship before then (LLD §19.4).
+The directory and ownerless lists, a tenant page with tabs **Feature flags** (O3), **Owner** (O4) and **AI generation** (O16), then Departments (O1) and Plans (O2). O16 (`GenerationTab`, `generations.http.ts`) restarts a lost generation run through R&G's W-8. It has the same write path as the others (`useGuardedMutation`, draft restored after a step-up, a confirm dialog naming the tenant) and keeps a 5xx's own message even though the guard calls it an unknown result. It is checked against R&G's pinned Swagger and usable only when the platform realm is live and the operator edge routes `/api/v1/operator/generations` to R&G (LLD §18 #16, §19.4).
 
 ## Look
 
@@ -53,7 +53,7 @@ TanStack Query, one client per mount, cleared on unmount, `retry: false`; no cli
 
 ## Contract and tests
 
-- `scripts/contracts.mjs` pins the IAM Swagger files; adapters are tested against them. Routes in no file (O-4, O-8, O-9, O-10, CAT-6a) are tested against the LLD §6.2 shapes and named "unconfirmed". W-8 belongs to R&G and has no pinned file yet: its adapter is tested for the body and for the absence of identity headers, and a contract pin is open (LLD §18 #18).
+- `scripts/contracts.mjs` pins the IAM Swagger files and R&G's; adapters are tested against them. Routes in no file (O-4, O-8, O-9, O-10, CAT-6a) are tested against the LLD §6.2 shapes and named "unconfirmed". W-8 belongs to R&G: its whole Swagger (OpenAPI 3.1) is pinned beside the IAM files with the R&G commit, and `generations.contract.test.ts` checks the route, request, reader and declared statuses; the adapter is also tested for the absence of identity headers.
 - `test/unit`, `test/contract`, `test/e2e` (mock API over HTTP), `test/integration` (built remote through a share scope), `test/browser` (three engines, CSP, Trusted Types, axe; no identity, so it cannot reach a tenant tab, and the O16 axe check runs in `test/unit`), `test/smoke` (nginx image). The runner is rstest; `test/unit/dependencies.test.ts` checks the dependency policy. LLD §19.2 lists them.
 - `npm run mock-api` serves the development mock (port 5019); with web-shell: `DEV_OPERATOR=1 DEV_API_URL=http://localhost:5019 npm run dev`.
 

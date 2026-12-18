@@ -4,6 +4,10 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Added (contract)
+
+- R&G's Swagger (`llm-retrieval-generation.yaml`, OpenAPI 3.1, R&G `7182bf9`) is pinned in `test/contract/swagger/PIN.json` and `scripts/contracts.mjs` pins and checks it (`RG_SWAGGER` sets the source; a missing source is skipped). `generations.contract.test.ts` checks W-8: the route, the request against `RematerialiseRequest` (bounds the form enforces, no undeclared field), the 202 reader and the declared error statuses and codes. A change to W-8 in a re-pin now fails a test.
+
 ### Changed (docs, v0.4)
 
 - LLD v0.4 (header, §12, §16, new §19.5), README, ARCHITECTURE (Look, Dependencies) and `.claude/CLAUDE.md` record the dependency update, the master-CSS look and the Envoy local stack from #10, the dependency tests and the Node 26 image check.
@@ -26,11 +30,12 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ### Added (O16, restart a lost generation run)
 
-- A tenant tab "AI generation" (`/operator/tenants/:id/generation`, `manage:platform`): generation id, ticket reference and optional reason, a confirm dialog naming the tenant and ticket, and R&G's W-8 `POST /v1/operator/generations/:id/rematerialise` with `tenant_id` in the **body** (never `x-tenant-id`). Mock handler in `scripts/mock-operator-api.mjs`. Contract agreed with R&G on 2026-12-18; not merged or deployed on their side yet (LLM-FE-Q4).
+- A tenant tab "AI generation" (`/operator/tenants/:id/generation`, `manage:platform`): generation id, ticket reference and optional reason, a confirm dialog naming the tenant and ticket, and R&G's W-8 `POST /v1/operator/generations/:id/rematerialise` with `tenant_id` in the **body** (never `x-tenant-id`). Mock handler in `scripts/mock-operator-api.mjs`. Contract agreed with R&G on 2026-12-18 and now in R&G's pinned Swagger (LLM-FE-Q4); usable once the platform realm is live and the operator edge routes `/api/v1/operator/generations` to R&G.
 
 ### Changed (docs)
 
 - LLD v0.3 (O16: §2, §3, §4.3, §6, §7, §8.7, §14, §18 #16 to #18, §19.4), README, ARCHITECTURE and a new `.claude/CLAUDE.md` (project guide: status, commands, layers, rules, checklist) for O16 and `1.0.0-alpha.12`.
+- LLD (§6, §16, §18 #16 to #18, §19.4), README, ARCHITECTURE and `.claude/CLAUDE.md`: O16's deployment dependency is the platform realm plus the operator edge routing `/api/v1/operator/generations` to R&G; R&G's W-8 change is merged on R&G `main`.
 
 ### Changed (dependencies)
 
