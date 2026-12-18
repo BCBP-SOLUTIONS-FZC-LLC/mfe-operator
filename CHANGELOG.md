@@ -4,6 +4,14 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Added (docs)
+
+- `.claude/operations.md`: the runbook for upgrading the platform packages and other dependencies, including the Node 26 image build, smoke and Trivy steps. `.github/dependabot.yml` already pointed at it and the file did not exist.
+
+### Changed (image)
+
+- The builder base `node:26-bookworm` to digest `sha256:6b66aa7…` (the current tag). The runtime base `nginx-unprivileged:1.31-alpine` is unchanged: its tag has no newer digest, and Trivy reports HIGH and CRITICAL findings in its Alpine packages (busybox, brotli-libs and others) with fixes not yet in that image; they are not accepted in `.trivyignore`, so re-scan when nginx publishes one.
+
 ### Added (dependency tests)
 
 - `test/unit/dependencies.test.ts` (49 checks): the three platform packages are one exact version and match the peer range, `node_modules`, the lockfile, `VERSIONING.md` and the LLD header; the tools the pipeline compares are exact pins; no floating range; the TypeScript aliases, React majors, Node engine and `happy-dom` override hold; the lockfile root matches `package.json` and every installed direct dependency matches its pin or major.

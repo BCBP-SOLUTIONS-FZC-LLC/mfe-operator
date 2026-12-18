@@ -35,3 +35,5 @@ New screen checklist: port in `domain/repositories/ports.ts` → adapter in `inf
 ## Before a PR
 
 typecheck, lint, arch-lint, `test:ci`, build all pass; CHANGELOG entry under Unreleased (a CI check requires it); update the LLD (new section plus §19) and README/ARCHITECTURE if structure changes. Commits end with the Co-Authored-By line from the session.
+
+Dependency upgrades, the Node 26 image check and base-image bumps: [operations.md](operations.md).
