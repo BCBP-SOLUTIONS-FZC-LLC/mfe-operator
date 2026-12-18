@@ -4,6 +4,10 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Changed (docs, v0.4)
+
+- LLD v0.4 (header, §12, §16, new §19.5), README, ARCHITECTURE (Look, Dependencies) and `.claude/CLAUDE.md` record the dependency update, the master-CSS look and the Envoy local stack from #10, the dependency tests and the Node 26 image check.
+
 ### Added (docs)
 
 - `.claude/operations.md`: the runbook for upgrading the platform packages and other dependencies, including the Node 26 image build, smoke and Trivy steps. `.github/dependabot.yml` already pointed at it and the file did not exist.

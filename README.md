@@ -4,9 +4,9 @@ Platform operator console for the Tender Management SaaS: department and plan ca
 Module Federation remote `operator`, mounted by web-shell's operator deployment at `/operator/*`.
 
 - Design: [docs/lld/mfe-operator-lld.md](docs/lld/mfe-operator-lld.md). Implementation prompt: [docs/prompt/implementation-prompt.md](docs/prompt/implementation-prompt.md).
-- Setup: `export NODE_AUTH_TOKEN=$(gh auth token)` (needs `read:packages`), `npm install`, `npm run dev` (port 5009).
+- Setup: Node 22 or later (the image builds on Node 26), `export NODE_AUTH_TOKEN=$(gh auth token)` (needs `read:packages`), `npm install`, `npm run dev` (port 5009). Upgrading dependencies: [.claude/operations.md](.claude/operations.md).
 - Architecture: [ARCHITECTURE.md](ARCHITECTURE.md). Hand-off to web-shell and the platform: [docs/handoff/](docs/handoff/README.md).
-- Status: O1 to O4 and the tenant directory are built; O16 (tenant tab "AI generation", R&G's W-8) is built behind the mock and must not ship until R&G's change is merged and deployed ([LLD §19.4](docs/lld/mfe-operator-lld.md)). Platform packages are at `1.0.0-alpha.12`.
+- Status: O1 to O4 and the tenant directory are built; O16 (tenant tab "AI generation", R&G's W-8) is built behind the mock and must not ship until R&G's change is merged and deployed ([LLD §19.4](docs/lld/mfe-operator-lld.md)). Platform packages are at `1.0.0-alpha.12`; all other npm packages were at their latest on 2026-12-18.
 - Local API: `npm run mock-api` (port 5019), then web-shell with `DEV_OPERATOR=1 DEV_API_URL=http://localhost:5019 npm run dev`.
 - Checks: `npm run lint`, `npm run arch-lint`, `npm run typecheck`, `npm run test:ci`, `npm run test:e2e`, `npm run test:integration`, `npm run test:contract`, `npm run budget`.
 - Browsers (Chromium, Firefox, WebKit under CSP and Trusted Types, axe): `npx playwright install chromium firefox webkit`, then `npm run test:browser`.

@@ -39,6 +39,14 @@ Every write goes through it, and nothing else may send one.
 
 The directory and ownerless lists, a tenant page with tabs **Feature flags** (O3), **Owner** (O4) and **AI generation** (O16), then Departments (O1) and Plans (O2). O16 (`GenerationTab`, `generations.http.ts`) restarts a lost generation run through R&G's W-8. It has the same write path as the others (`useGuardedMutation`, draft restored after a step-up, a confirm dialog naming the tenant) and keeps a 5xx's own message even though the guard calls it an unknown result. It is built behind the mock; R&G's change is agreed but not yet merged or deployed, so it must not ship before then (LLD §19.4).
 
+## Look
+
+Styling comes from web-shell's master CSS, which owns the Aura tokens, base and components. This remote's `src/app/styles/index.css` is only Tailwind's entry, `tailwind.config.js` is a copy of web-shell's (keep them identical), and the shared class strings (card, table, fields, buttons, filter button) live in `presentation/theme/styles.ts`. daisyUI stays for dialogs, alerts and tabs. Pages follow `html[data-theme]`; the shell keeps the theme.
+
+## Dependencies
+
+The three platform packages (`frontend-sdk`, `webpack-preset`, `eslint-plugin`) are pinned to one exact version, never newer than web-shell's, and upgraded by hand; everything else is kept at the latest by Dependabot and manual sweeps. `test/unit/dependencies.test.ts` enforces the policy, and [.claude/operations.md](.claude/operations.md) is the runbook (including the Node 26 image check). `npm run typecheck` runs TypeScript 7 (`tsc`); `tsc6` is the TypeScript 6 API that typescript-eslint needs.
+
 ## State
 
 TanStack Query, one client per mount, cleared on unmount, `retry: false`; no client store ([ADR 0001](docs/adr/0001-server-state-and-no-client-store.md)). Query keys and `staleTime` follow LLD §10 (flags 0, directory 30 s, catalogues 60 s). The only persisted state is the step-up draft.
@@ -46,9 +54,9 @@ TanStack Query, one client per mount, cleared on unmount, `retry: false`; no cli
 ## Contract and tests
 
 - `scripts/contracts.mjs` pins the IAM Swagger files; adapters are tested against them. Routes in no file (O-4, O-8, O-9, O-10, CAT-6a) are tested against the LLD §6.2 shapes and named "unconfirmed". W-8 belongs to R&G and has no pinned file yet: its adapter is tested for the body and for the absence of identity headers, and a contract pin is open (LLD §18 #18).
-- `test/unit`, `test/contract`, `test/e2e` (mock API over HTTP), `test/integration` (built remote through a share scope), `test/browser` (three engines, CSP, Trusted Types, axe; no identity, so it cannot reach a tenant tab, and the O16 axe check runs in `test/unit`), `test/smoke` (nginx image). The runner is rstest. LLD §19.2 lists them.
+- `test/unit`, `test/contract`, `test/e2e` (mock API over HTTP), `test/integration` (built remote through a share scope), `test/browser` (three engines, CSP, Trusted Types, axe; no identity, so it cannot reach a tenant tab, and the O16 axe check runs in `test/unit`), `test/smoke` (nginx image). The runner is rstest; `test/unit/dependencies.test.ts` checks the dependency policy. LLD §19.2 lists them.
 - `npm run mock-api` serves the development mock (port 5019); with web-shell: `DEV_OPERATOR=1 DEV_API_URL=http://localhost:5019 npm run dev`.
 
 ## Build and release
 
-Rsbuild builds two environments into `dist/`: `remote` (the container, SDK external) and `standalone` (the page at `/`, SDK bundled). `npm run build` also writes `remote-manifest-entry.json` with the integrity of `remoteEntry.js`. The image is nginx-unprivileged with the production CSP; each deployment mounts its own `/config/runtime.json`. Budgets: `npm run budget`. Hand-off drafts for web-shell and the platform: [docs/handoff/](docs/handoff/README.md).
+Rsbuild builds two environments into `dist/`: `remote` (the container, SDK external) and `standalone` (the page at `/`, SDK bundled). `npm run build` also writes `remote-manifest-entry.json` with the integrity of `remoteEntry.js`. The image is built on Node 26 and served by nginx-unprivileged with the production CSP (both base images pinned by digest); each deployment mounts its own `/config/runtime.json`. Budgets: `npm run budget`. Hand-off drafts for web-shell and the platform: [docs/handoff/](docs/handoff/README.md).
