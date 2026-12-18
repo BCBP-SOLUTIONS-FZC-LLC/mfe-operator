@@ -20,7 +20,7 @@ Module Federation remote `operator`, mounted by web-shell's operator deployment 
 | Service | Image | Port | Why |
 |---|---|---|---|
 | `keycloak` | `quay.io/keycloak/keycloak:26.8.1` | 8080 (health on 9000) | The `bcbp-platform` realm with client `platform-web` (public, PKCE S256) and two operators, `ada.lovelace@example.com` and `operator@bcbpsolutions.com`, both with the password `operator` (`dev/keycloak/import/`), with web-shell's `bcbp` sign-in theme (`dev/keycloak/themes/bcbp`, a copy). OTP is not enforced locally |
-| `gateway` | `envoyproxy/envoy` | 5019 | The local operator gateway: Envoy in front of `mock-api` (`dev/envoy/envoy.yaml`) |
+| `gateway` | `envoyproxy/envoy` | 5019 | The local operator gateway (`dev/envoy/envoy.yaml`): `/api/v1/operator/tenants*` to `org-membership`, `plans*` and `departments` to `catalog`, everything else (including W-8) to `mock-api`. It sets the identity headers itself, as a fixed development operator |
 | `mock-api` | `node:26-alpine` | internal | Stands in for the IAM operator routes and R&G's W-8 `POST /v1/operator/generations/:id/rematerialise` (`scripts/mock-operator-api.mjs`), reached through `gateway` |
 | `postgres`, `valkey` | `postgres:18-alpine`, `valkey/valkey:8-alpine` | none | Backing stores for the IAM services below |
 | `openbao` | `openbao/openbao:latest` | 8200 | Dev mode (in memory, root token `root`). Reachable, but the provisioner cannot log in to it (see below) |
@@ -35,5 +35,7 @@ npm run build
 docker compose up -d
 (cd ../web-shell && DEV_OPERATOR=1 DEV_API_URL=http://localhost:5019 npm run dev)   # web-shell runs on the host
 ```
+
+`npm run seed-iam` fills the IAM stack with tenants and members (idempotent).
 
 Then open http://localhost:5001 and sign in. To try O16, open a tenant and its **AI generation** tab; in the mock a generation id starting `0000` answers 404, `ffff` 409 and `eeee` 503, any other id 202. Ports clash with other projects: web-shell's own `keycloak:dev` also uses 8080 (stop it first, the shell's operator config expects the IdP there), and 5009 may be taken. `KEYCLOAK_PORT`, `MOCK_API_PORT` and `OPERATOR_PORT` override them, but web-shell's operator config allows only `http://localhost:5009` and `http://localhost:8080`.

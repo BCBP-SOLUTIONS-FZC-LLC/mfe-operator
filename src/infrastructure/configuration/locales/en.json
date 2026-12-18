@@ -80,6 +80,7 @@
   "plan.pro": "Pro",
   "plan.enterprise": "Enterprise",
   "filters.title": "Filters",
+  "filters.close": "Close filters",
   "filters.apply": "Apply filters",
   "filters.clear": "Clear",
   "filters.group.search": "Search",

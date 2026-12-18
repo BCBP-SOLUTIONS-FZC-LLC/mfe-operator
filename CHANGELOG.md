@@ -16,6 +16,15 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 - Platform packages `frontend-sdk`, `webpack-preset` and `eslint-plugin` 1.0.0-alpha.11 → 1.0.0-alpha.12 (what web-shell v0.7.0 uses).
 
+### Changed (style)
+
+- The pages take web-shell's master CSS and one shared look: `aura.css` and `daisyAuraBridge.css` lose the token and shadow definitions the master now owns (`index.css` shrinks to the base layer), `tailwind.config.js` becomes the same Tailwind config as web-shell's (Aura tokens by name, values from the master CSS; the card shadow is `--shell-card-shadow`), and `theme/styles.ts` gains `btnFilter`. The filter drawer, `EditorCard`, the departments page and the layout follow it (`Drawer`, `FilterDrawer`, `TenantFilters`). No change to the remote's contract with web-shell.
+
+### Added (local stack)
+
+- `dev/envoy/envoy.yaml` routes `/api/v1/operator/tenants*` to org-membership, `plans*` and `departments` to catalog and anything else to the mock API. Like the production gateway it overwrites the identity headers (a fixed development operator; the token is not validated). Local only.
+- `npm run seed-iam` (`scripts/seed-iam.mjs`): seeds the local IAM stack with tenants and members, idempotent.
+
 ### Added (CI)
 
 - OWASP Dependency-Check on `package-lock.json` (production dependencies, blocking at CVSS 7) as `validate-dependencies.yml`, run by `ci.yml` and `release.yml` and gating push and release, as in mfe-workflow-designer. Needs the secret `NVD_API_KEY`; suppressions only through `config/dependency-check-suppressions.xml` (reason, owner, expiry).

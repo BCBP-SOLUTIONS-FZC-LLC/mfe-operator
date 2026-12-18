@@ -1,6 +1,11 @@
-# The local operator gateway: Envoy in front of the mock operator API (docker-compose.yml). It stands in for the
-# real gateway (OP-G2), which is not deployed yet. Listens on 8080 (published as 5019), forwards everything to mock-api.
-# The mock answers CORS itself, so Envoy passes OPTIONS and the headers through untouched.
+# The local operator gateway: Envoy in front of the real IAM services (docker-compose.yml), standing in for the
+# real gateway (OP-G2), which is not deployed yet. Listens on 8080 (published as 5019).
+#   /api/v1/operator/tenants*      -> org-membership (tenants, feature flags, members, reassign-owner)
+#   /api/v1/operator/plans*        -> catalog (plans and trial profiles)
+#   /api/v1/operator/departments   -> catalog (GET is its public /departments list; writes are /operator/departments)
+#   anything else                  -> mock-api (scripts/mock-operator-api.mjs)
+# Like the production gateway it sets the identity headers itself and overwrites any the client sends. The caller is
+# a fixed development operator: the token is NOT validated here. Local only.
 admin:
   address: { socket_address: { address: 127.0.0.1, port_value: 9901 } }
 static_resources:
@@ -20,19 +25,45 @@ static_resources:
                       '@type': type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
                 route_config:
                   name: operator
+                  request_headers_to_add:
+                    - { header: { key: x-user-id, value: '00000000-0000-4000-8000-0000000000aa' }, append_action: OVERWRITE_IF_EXISTS_OR_ADD }
+                    - { header: { key: x-tenant-id, value: '00000000-0000-0000-0000-000000000000' }, append_action: OVERWRITE_IF_EXISTS_OR_ADD }
+                    - { header: { key: x-tenant-roles, value: platform_operator }, append_action: OVERWRITE_IF_EXISTS_OR_ADD }
                   virtual_hosts:
                     - name: operator
                       domains: ['*']
                       routes:
+                        - match: { prefix: '/api/v1/operator/tenants' }
+                          route: { cluster: org_membership, timeout: 30s }
+                        - match: { prefix: '/api/v1/operator/plans' }
+                          route: { cluster: catalog, timeout: 30s }
+                        - match:
+                            path: '/api/v1/operator/departments'
+                            headers: [{ name: ':method', string_match: { exact: GET } }]
+                          route:
+                            cluster: catalog
+                            timeout: 30s
+                            regex_rewrite: { pattern: { regex: '^/api/v1/operator/departments$' }, substitution: '/api/v1/departments' }
+                        - match: { prefix: '/api/v1/operator/departments' }
+                          route: { cluster: catalog, timeout: 30s }
                         - match: { prefix: '/' }
                           route: { cluster: mock_api, timeout: 30s }
   clusters:
+    - name: org_membership
+      type: STRICT_DNS
+      connect_timeout: 2s
+      load_assignment:
+        cluster_name: org_membership
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: org-membership, port_value: 8080 } } } }] }]
+    - name: catalog
+      type: STRICT_DNS
+      connect_timeout: 2s
+      load_assignment:
+        cluster_name: catalog
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: catalog, port_value: 8081 } } } }] }]
     - name: mock_api
       type: STRICT_DNS
       connect_timeout: 2s
       load_assignment:
         cluster_name: mock_api
-        endpoints:
-          - lb_endpoints:
-              - endpoint:
-                  address: { socket_address: { address: mock-api, port_value: 5019 } }
+        endpoints: [{ lb_endpoints: [{ endpoint: { address: { socket_address: { address: mock-api, port_value: 5019 } } } }] }]

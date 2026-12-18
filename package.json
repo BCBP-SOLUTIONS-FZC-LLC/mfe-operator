@@ -28,7 +28,8 @@
     "test:smoke": "rstest run --config rstest.smoke.config.ts",
     "budget": "node .github/scripts/bundle-budget.mjs",
     "metrics-check": "rstest run test/unit/metrics",
-    "mock-api": "node scripts/mock-operator-api.mjs"
+    "mock-api": "node scripts/mock-operator-api.mjs",
+    "seed-iam": "node scripts/seed-iam.mjs"
   },
   "devDependencies": {
     "@bcbp-solutions-fzc-llc/eslint-plugin": "1.0.0-alpha.12",

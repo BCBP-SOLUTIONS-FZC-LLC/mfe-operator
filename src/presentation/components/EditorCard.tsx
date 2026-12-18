@@ -184,7 +184,7 @@ function Card({ cardKey, planCode, title, fields, live, inherited, action, plan,
               {inherited && <span className="text-sm">{t('plans.planValue', { value: planValue(f) })}</span>}
             </div>
             {fieldError === f.key && (
-              <span id={`${idOf(f.key)}-error`} role="alert" className="text-error">
+              <span id={`${idOf(f.key)}-error`} role="alert" className="text-status-error">
                 {t(f.type === 'int' ? 'plans.error.int' : 'plans.error.value', { min: f.min ?? 0 })}
               </span>
             )}
