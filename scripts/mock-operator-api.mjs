@@ -52,7 +52,7 @@ const plans = ['starter', 'pro', 'enterprise'].map((code, i) => ({
 const TYPES = {
   400: ['bad-request', 'Bad request', 'BAD_REQUEST'], 403: ['forbidden', 'Forbidden', 'FORBIDDEN'], 404: ['not-found', 'Not found', 'NOT_FOUND'],
   405: ['method-not-allowed', 'Method not allowed', 'METHOD_NOT_ALLOWED'], 409: ['conflict', 'Conflict', 'CONFLICT'],
-  422: ['business-rule-violation', 'Business rule violation', 'BUSINESS_RULE_VIOLATION'], 500: ['internal-error', 'Internal error', 'INTERNAL_ERROR'],
+  503: ['service-unavailable', 'Service unavailable', 'SERVICE_UNAVAILABLE'], 422: ['business-rule-violation', 'Business rule violation', 'BUSINESS_RULE_VIOLATION'], 500: ['internal-error', 'Internal error', 'INTERNAL_ERROR'],
 }
 function send(res, status, body, extra = {}) {
   res.writeHead(status, { 'content-type': status >= 400 ? 'application/problem+json' : 'application/json', 'x-request-id': randomUUID(), ...extra })
@@ -127,6 +127,19 @@ async function handle(req, res) {
       t.ownerless_since = undefined
       return send(res, 200, { tenant_id: t.id, user_id: b.user_id, roles: ['tenant_owner'], ownerless_since: '' })
     }
+  }
+
+  // W-8 (R&G): the tenant is in the body. The generation id picks the answer: 0000… → 404, ffff… → 409, eeee… → 503.
+  if (req.method === 'POST' && (m = path.match(/^\/v1\/operator\/generations\/([^/]+)\/rematerialise$/))) {
+    const b = await readBody(req)
+    const fields = []
+    if (!b || typeof b.tenant_id !== 'string' || !tenants.some((x) => x.id === b.tenant_id && x.slug !== 'gone')) fields.push({ field: 'tenant_id', message: 'must be a real tenant' })
+    if (typeof b?.ticket_ref !== 'string' || !b.ticket_ref.trim() || b.ticket_ref.trim().length > 128) fields.push({ field: 'ticket_ref', message: 'required, 1-128 characters' })
+    if (fields.length) return problem(res, 400, 'VALIDATION_FAILED', 'invalid request', { validationErrors: fields })
+    if (m[1].startsWith('0000')) return problem(res, 404, 'ARTEFACT_NOT_FOUND', 'no such generation in this tenant')
+    if (m[1].startsWith('ffff')) return problem(res, 409, 'WORKFLOW_STATE_CONFLICT', 'not restartable')
+    if (m[1].startsWith('eeee')) return problem(res, 503, 'WORKFLOW_ENGINE_UNAVAILABLE', 'engine down')
+    return send(res, 202, { generation_id: m[1], artefact_id: randomUUID(), workflow_id: `wf-${randomUUID().slice(0, 8)}`, rematerialised_at: now() })
   }
 
   if (path === '/v1/operator/departments') {

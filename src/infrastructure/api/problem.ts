@@ -20,6 +20,11 @@ const MESSAGE_KEYS: Readonly<Record<string, string>> = {
   INVALID_OWNER_CANDIDATE: 'errors.invalidOwner',
   TENANT_OFFBOARDED: 'errors.tenantOffboarded',
   TENANT_NOT_FOUND: 'errors.tenantNotFound',
+  VALIDATION_FAILED: 'errors.validation',
+  OPERATOR_REQUIRED: 'errors.operatorRequired',
+  ARTEFACT_NOT_FOUND: 'errors.generationNotFound',
+  WORKFLOW_STATE_CONFLICT: 'errors.generationConflict',
+  WORKFLOW_ENGINE_UNAVAILABLE: 'errors.engineUnavailable',
   DENY_ROLE_INSUFFICIENT: 'errors.noPermission',
   DENY_UNRESOLVABLE_SUBJECT: 'errors.noPermission',
   DENY_MFA_STALE: 'errors.mfaStale',
@@ -63,6 +68,9 @@ export function currentRecordVersion(error: unknown): number | undefined {
   return typeof v === 'number' ? v : undefined
 }
 
+/** The fields a `400` rejected. Only the paths are used: a server's message is never shown. */
+export const invalidFields = (error: unknown): readonly string[] => (isProblemError(error) ? (error.validationErrors ?? []).map((e) => e.field) : [])
+
 const isAbort = (error: unknown): boolean => error instanceof AbortedError || (error instanceof DOMException && error.name === 'AbortError')
 
 /** Whether a failed write may or may not have taken effect (LLD §11): timeout, network (not offline), 5xx other than a gateway deny. */
@@ -80,4 +88,4 @@ export function outcomeOf(error: unknown): Exclude<Outcome, 'success'> | undefin
   return 'error'
 }
 
-export const problemReader: ProblemReader = { messageKey: problemMessageKey, retryAfterSeconds, traceId, isNotFound, isConflict, isMfaStale, currentRecordVersion, isOutcomeUnknown, outcomeOf }
+export const problemReader: ProblemReader = { messageKey: problemMessageKey, retryAfterSeconds, traceId, isNotFound, isConflict, isMfaStale, currentRecordVersion, invalidFields, isOutcomeUnknown, outcomeOf }

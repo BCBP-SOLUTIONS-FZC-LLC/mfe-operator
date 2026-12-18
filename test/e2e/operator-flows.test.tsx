@@ -232,3 +232,45 @@ describe('only /v1/operator/ is ever called', () => {
     expect(api.requests.filter((r) => !/^[A-Z]+ \/api\/v1\/operator\//.test(r))).toEqual([])
   })
 })
+
+describe('restart a generation run (O16)', () => {
+  const GEN = '11111111-2222-4333-8444-555555555555'
+  const restart = async (id: string, ticket: string) => {
+    fireEvent.change(await screen.findByLabelText('Generation id', undefined, wait), { target: { value: id } })
+    fireEvent.change(screen.getByLabelText('Ticket reference'), { target: { value: ticket } })
+    fireEvent.click(screen.getByRole('button', { name: 'Restart generation' }))
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Restart generation' })).getByRole('button', { name: 'Restart' }))
+  }
+
+  it('sends one POST to the generations route and shows the workflow', async () => {
+    await open(`/tenants/${T.acme}/generation?slug=acme`)
+    await restart(GEN, 'OPS-7')
+    expect(await screen.findByText(/\(workflow wf-/, undefined, wait)).toBeInTheDocument()
+    expect(calls(new RegExp(`^POST /api/v1/operator/generations/${GEN}/rematerialise$`))).toHaveLength(1)
+  })
+
+  it.each([
+    ['00000000-2222-4333-8444-555555555555', 'No generation with that id in this tenant'],
+    ['ffffffff-2222-4333-8444-555555555555', "This run can't be restarted"],
+    ['eeeeeeee-2222-4333-8444-555555555555', 'The generation engine is unreachable'],
+  ])('shows the text for %s', async (id, text) => {
+    await open(`/tenants/${T.acme}/generation?slug=acme`)
+    await restart(id, 'OPS-7')
+    expect(await screen.findByText(new RegExp(text), undefined, wait)).toBeInTheDocument()
+  })
+
+  it('sends the tenant in the body and no identity header (the mock rejects a body without a real tenant)', async () => {
+    await open(`/tenants/${T.initech}/generation?slug=initech`)
+    await restart(GEN, 'OPS-9')
+    expect(await screen.findByText(/\(workflow wf-/, undefined, wait)).toBeInTheDocument()
+    expect(calls(/rematerialise/)).toEqual([`POST /api/v1/operator/generations/${GEN}/rematerialise`])
+  })
+
+  it('a tenant that does not exist is a 400 naming the workspace field', async () => {
+    await open(`/tenants/${ID(999)}/generation?slug=nope`, { state: { tenant: { id: ID(999), slug: 'nope', name: 'Nope', plan: 'pro', status: 'active', createdAt: '2026-01-01T00:00:00Z' } } })
+    await restart(GEN, 'OPS-9')
+    expect(await screen.findByText("Some values aren't valid.", undefined, wait)).toBeInTheDocument()
+    expect(within(screen.getByRole('dialog')).getByRole('listitem')).toHaveTextContent('Workspace')
+  })
+})
+

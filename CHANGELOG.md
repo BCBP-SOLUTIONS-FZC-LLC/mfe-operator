@@ -4,6 +4,14 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Added (O16, restart a lost generation run)
+
+- A tenant tab "AI generation" (`/operator/tenants/:id/generation`, `manage:platform`): generation id, ticket reference and optional reason, a confirm dialog naming the tenant and ticket, and R&G's W-8 `POST /v1/operator/generations/:id/rematerialise` with `tenant_id` in the **body** (never `x-tenant-id`). Mock handler in `scripts/mock-operator-api.mjs`. Contract agreed with R&G on 2026-12-18; not merged or deployed on their side yet (LLM-FE-Q4).
+
+### Changed (dependencies)
+
+- Platform packages `frontend-sdk`, `webpack-preset` and `eslint-plugin` 1.0.0-alpha.11 → 1.0.0-alpha.12 (what web-shell v0.7.0 uses).
+
 ### Added (CI)
 
 - OWASP Dependency-Check on `package-lock.json` (production dependencies, blocking at CVSS 7) as `validate-dependencies.yml`, run by `ci.yml` and `release.yml` and gating push and release, as in mfe-workflow-designer. Needs the secret `NVD_API_KEY`; suppressions only through `config/dependency-check-suppressions.xml` (reason, owner, expiry).

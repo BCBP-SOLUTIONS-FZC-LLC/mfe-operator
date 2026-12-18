@@ -549,7 +549,7 @@ Tier 3 metrics with prefix `iam_operator_` (domain `iam`, service `operator`).
 | `iam_operator_loads_total` | counter | `resource`, `outcome` |
 | `iam_operator_load_duration_seconds` | histogram | `resource` |
 
-`action`: `save_flags`, `reassign_owner`, `create_department`, `rename_department`, `retire_department`, `restore_department`, `update_plan`, `update_trial_profile`. `resource`: `tenants`, `flags`, `members`, `departments`, `plans`. Tenant IDs, user IDs and slugs are **never** labels.
+`action`: `save_flags`, `reassign_owner`, `create_department`, `rename_department`, `retire_department`, `restore_department`, `update_plan`, `update_trial_profile`, `rematerialise_generation`. `resource`: `tenants`, `flags`, `members`, `departments`, `plans`. Tenant IDs, user IDs and slugs are **never** labels.
 
 Logs: one `warn` per failed load or write, with route template, `error_code` and request ID. No member lists, flag values or names. HTTP spans and client metrics come from the SDK. The server-side audit log is the record of who did what; browser telemetry is not.
 

@@ -20,6 +20,9 @@ export const tenantListDto = z.object({
   next_cursor: z.string().nullable().optional(),
 })
 
+// W-8 (R&G): 202 body
+export const rematerialiseDto = z.object({ generation_id: z.string(), artefact_id: z.string(), workflow_id: z.string(), rematerialised_at: z.string() })
+
 // O-9 (contract unconfirmed)
 export const flagsDto = z.object({
   tenant_id: z.string(), feature_flags: z.record(z.string(), scalar), record_version: version, updated_at: z.string().optional(),

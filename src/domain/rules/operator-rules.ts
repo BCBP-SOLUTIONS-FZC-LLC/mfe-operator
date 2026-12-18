@@ -27,6 +27,32 @@ export function planTenantQuery(input: TenantQueryInput): Planned<TenantQuery, '
   return ok(out)
 }
 
+// ── O16 restart a generation run (W-8) ──
+export const TICKET_MAX = 128
+export const REASON_MAX = 512
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export interface RematerialiseInput { tenantId: string | undefined; generationId: string; ticketRef: string; reason: string }
+export interface RematerialiseRequest { tenantId: string; generationId: string; ticketRef: string; reason?: string }
+export type RematerialiseFailure = 'no-tenant' | 'bad-id' | 'bad-ticket' | 'bad-reason'
+/** Every field that fails, so a form can mark them all at once. */
+export function rematerialiseFailures(input: RematerialiseInput): RematerialiseFailure[] {
+  const out: RematerialiseFailure[] = []
+  if (!input.tenantId) out.push('no-tenant')
+  if (!UUID.test(input.generationId.trim())) out.push('bad-id')
+  const ticket = input.ticketRef.trim().length
+  if (ticket < 1 || ticket > TICKET_MAX) out.push('bad-ticket')
+  if (input.reason.trim().length > REASON_MAX) out.push('bad-reason')
+  return out
+}
+
+/** Trims every field; the generation id is a UUID, the ticket 1–128 characters, the reason at most 512 (optional). */
+export function planRematerialise(input: RematerialiseInput): Planned<RematerialiseRequest, RematerialiseFailure> {
+  const [first] = rematerialiseFailures(input)
+  if (first || !input.tenantId) return refuse(first ?? 'no-tenant')
+  const reason = input.reason.trim()
+  return ok({ tenantId: input.tenantId, generationId: input.generationId.trim(), ticketRef: input.ticketRef.trim(), ...(reason ? { reason } : {}) })
+}
+
 // ── O3 feature flags ──
 export const choiceOf = (value: unknown): FlagChoice => (value === true ? 'on' : value === false ? 'off' : 'inherit')
 

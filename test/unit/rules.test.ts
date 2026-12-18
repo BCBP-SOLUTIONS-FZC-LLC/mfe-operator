@@ -19,7 +19,7 @@ const plan = (o: Partial<Plan> = {}): Plan => ({
 
 describe('telemetry vocabulary', () => {
   it('lists the actions and resources of the LLD', () => {
-    expect(ACTIONS).toHaveLength(8)
+    expect(ACTIONS).toHaveLength(9)
     expect(RESOURCES).toEqual(['tenants', 'flags', 'members', 'departments', 'plans'])
   })
 })

@@ -2,7 +2,7 @@ import { createApiClient } from '@bcbp-solutions-fzc-llc/frontend-sdk/http'
 import { AbortedError, NetworkError, PlatformProblemTypes, TimeoutError } from '@bcbp-solutions-fzc-llc/frontend-sdk/problem'
 import { mockProblem } from '@bcbp-solutions-fzc-llc/frontend-sdk/testing'
 import { afterEach, describe, expect, it, rs } from '@rstest/core'
-import { retryAfterSeconds, currentRecordVersion, isConflict, isNotFound, isMfaStale, isOutcomeUnknown, outcomeOf, problemMessageKey } from '../../src/infrastructure/api/problem'
+import { invalidFields, retryAfterSeconds, currentRecordVersion, isConflict, isNotFound, isMfaStale, isOutcomeUnknown, outcomeOf, problemMessageKey } from '../../src/infrastructure/api/problem'
 
 afterEach(() => rs.unstubAllGlobals())
 
@@ -126,3 +126,32 @@ describe('429', () => {
     expect(retryAfterSeconds(new Error('x'))).toBeUndefined()
   })
 })
+
+describe('W-8 (generations) problems', () => {
+  it.each([
+    ['BadRequest', 'VALIDATION_FAILED', 'errors.validation'],
+    ['Forbidden', 'OPERATOR_REQUIRED', 'errors.operatorRequired'],
+    ['NotFound', 'ARTEFACT_NOT_FOUND', 'errors.generationNotFound'],
+    ['Conflict', 'WORKFLOW_STATE_CONFLICT', 'errors.generationConflict'],
+    ['ServiceUnavailable', 'WORKFLOW_ENGINE_UNAVAILABLE', 'errors.engineUnavailable'],
+  ] as const)('%s %s → %s, in either case', async (type, errorCode, key) => {
+    expect(problemMessageKey(await failure(type, { errorCode }))).toBe(key)
+    expect(problemMessageKey(await failure(type, { errorCode: errorCode.toLowerCase() }))).toBe(key)
+  })
+
+  it('a 503 is an unknown result (re-check before relying on it) and counts as an error, a 4xx as a failure', async () => {
+    const down = await failure('ServiceUnavailable', { errorCode: 'WORKFLOW_ENGINE_UNAVAILABLE' })
+    expect(isOutcomeUnknown(down)).toBe(true)
+    expect(outcomeOf(down)).toBe('error')
+    expect(outcomeOf(await failure('Conflict', { errorCode: 'WORKFLOW_STATE_CONFLICT' }))).toBe('failure')
+  })
+
+  it('reads the rejected field paths of a 400, and none for other failures', async () => {
+    const bad = await failure('BadRequest', { errorCode: 'VALIDATION_FAILED', validationErrors: [{ field: 'ticket_ref', message: 'SECRET' }, { field: 'tenant_id', message: 'y' }] })
+    expect(invalidFields(bad)).toEqual(['ticket_ref', 'tenant_id'])
+    expect(invalidFields(await failure('BadRequest', { errorCode: 'VALIDATION_FAILED' }))).toEqual([])
+    expect(invalidFields(await failure('NotFound'))).toEqual([])
+    expect(invalidFields(new Error('x'))).toEqual([])
+  })
+})
+
