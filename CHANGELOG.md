@@ -4,6 +4,10 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Added (dependency tests)
+
+- `test/unit/dependencies.test.ts` (49 checks): the three platform packages are one exact version and match the peer range, `node_modules`, the lockfile, `VERSIONING.md` and the LLD header; the tools the pipeline compares are exact pins; no floating range; the TypeScript aliases, React majors, Node engine and `happy-dom` override hold; the lockfile root matches `package.json` and every installed direct dependency matches its pin or major.
+
 ### Changed (dependencies, 2026-12-18)
 
 - npm packages to their latest: `@playwright/test` 1.64.1 → 1.66.1, `dependency-cruiser` 18.7.0 → 18.9.1, `@fontsource-variable/geist` 5.3.0 → 5.3.1 and `inter` 5.3.0 → 5.3.2 (all exact pins), `@testing-library/jest-dom` 7 → 8 (major), TypeScript 7 (`@typescript/native`) 7.0 → 7.1.2, `@rsbuild/core` 2.3.10, `eslint` 10.17, `typescript-eslint` 8.76, `@tanstack/react-query` 5.108.8, `react-router-dom` 7.18.8, `postcss` 8.5.35, `@testing-library/user-event` 14.6.15, `@types/node` 26.6.12, `@types/react` 19.3.4. The platform packages stay at `1.0.0-alpha.12` (already the latest, and never newer than web-shell's). Typecheck, lint, arch-lint, 301 tests, build, bundle budget and the Playwright suite in three engines pass; `npm audit` reports 0 vulnerabilities.
