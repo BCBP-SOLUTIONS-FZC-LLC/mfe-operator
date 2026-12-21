@@ -28,7 +28,11 @@ describe('forbidden in this console (LLD §4.2, §12, §14)', () => {
   ]
   it.each(forbidden)('contains no %s', (_name, pattern) => {
     const hits = files.filter((f) => pattern.test(code(f.text))).map((f) => f.file)
-    expect(hits).toEqual([])
+    // The tenant page's Commercial link is the one move to another remote (LLD §4.2 rule 3).
+    expect(_name === 'SDK navigation' ? hits.filter((h) => h !== 'presentation/pages/TenantPage.tsx') : hits).toEqual([])
+  })
+  it('reaches SDK navigation from the tenant page only', () => {
+    expect(files.filter((f) => /frontend-sdk\/nav/.test(code(f.text))).map((f) => f.file)).toEqual(['presentation/pages/TenantPage.tsx'])
   })
 
   it('uses no runtime CSS-in-JS and no inline script', () => {

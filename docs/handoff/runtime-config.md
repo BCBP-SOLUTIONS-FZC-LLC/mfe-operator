@@ -21,6 +21,10 @@ Every write in this console goes through step-up (`useStepUp().needed`, and a `4
 - the console works with any value; a smaller window means more step-up prompts;
 - a window longer than the server's makes the UI think the session is fresh and the server answer `DENY_MFA_STALE`; the console handles that the same way (saves the draft, re-authenticates, restores it, and the operator presses Save again), so the failure is one extra round trip, not data loss.
 
+## Commercial link
+
+The tenant page's **Commercial** tab (to the `billing-operator` remote, `/operator/billing/tenants/:id?slug=…`) is hidden unless the operator `runtime.json` sets `"flags": { "commercial_link": true }`. Turn it on in the same release that lists `billing-operator` in the operator manifest (`ownerDomain: commercial`); until then it would lead nowhere. `remotes.killSwitch` containing `billing-operator` hides it again.
+
 ## Other settings
 
 | Need | Owner |

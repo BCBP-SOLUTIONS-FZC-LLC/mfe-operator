@@ -177,7 +177,7 @@ This is the SemVer surface. A change to any row is MAJOR.
 
 1. Never call `useSessionContext`, `useReadOnly`, `useFeatureFlag` for tenant flags, `useRefreshSessionContext` or `useSwitchWorkspace`. An ESLint `no-restricted-imports` rule enforces it.
 2. Never call `/api/v1/me/*`, `/api/v1/public/*` or `/api/v1/tenants/*`. Every API template starts with `/v1/operator/`; one test asserts this over all adapters.
-3. Move inside the console with the remote's own router. The shell's router does not see those moves, and SDK `/nav` `navigate()` would change the URL without moving this remote. There are no other sections to navigate to.
+3. Move inside the console with the remote's own router. The shell's router does not see those moves, and SDK `/nav` `navigate()` would change the URL without moving this remote. The one exception is the tenant page's **Commercial** link, which uses `navigate('billing-operator', '/operator/billing/tenants/:tenantId?slug=…')` to reach the Commercial remote (Commercial spec §4.3); `TenantPage.tsx` alone is exempt from the lint rule. The link shows only when `flags.commercial_link` is `true` in the deployment's `runtime.json` and `billing-operator` is not on the kill switch.
 4. Do not initialise the SDK, load `runtime.json` or sign in.
 
 ### 4.3 Routes

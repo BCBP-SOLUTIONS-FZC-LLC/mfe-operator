@@ -31,6 +31,11 @@ export default tseslint.config(
     },
   },
   {
+    // The Commercial link is the one move to another remote (billing-operator): the SDK's navigate() is how the shell's router is reached.
+    files: ['src/presentation/pages/TenantPage.tsx'],
+    rules: { 'no-restricted-imports': ['error', { paths: [{ name: '@bcbp-solutions-fzc-llc/frontend-sdk/react', importNames: ['useSessionContext', 'useReadOnly', 'useFeatureFlag', 'useRefreshSessionContext', 'useSwitchWorkspace'], message: 'The operator console has no session context, tenant or tenant flags (LLD §4.2).' }] }] },
+  },
+  {
     files: ['**/*.{js,mjs}', '.github/**/*.{js,mjs}', 'scripts/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
