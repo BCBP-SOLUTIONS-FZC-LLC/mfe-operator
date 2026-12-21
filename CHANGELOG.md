@@ -4,6 +4,10 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Changed (CI)
+
+- `github/codeql-action/upload-sarif` 4.39.6 to 4.39.7 in `ci.yml` and `release.yml` (Dependabot #14, folded in here because its OWASP check cannot read `NVD_API_KEY`).
+
 ### Added
 
 - A **Commercial** link on the tenant page to `/operator/billing/tenants/:tenantId?slug=<slug>`, through the SDK's `navigate('billing-operator', …)` (Commercial spec §4.3, COM-FE-Q1). It is the one move out of this remote, so `TenantPage.tsx` is exempt from the `frontend-sdk/nav` import ban. It is hidden unless the deployment's `runtime.json` sets `flags.commercial_link` to `true` (web-shell's operator config, once its manifest lists `billing-operator`) and `billing-operator` is not on the kill switch, so there is no dead tab before then.
