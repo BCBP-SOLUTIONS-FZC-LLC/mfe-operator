@@ -4,6 +4,14 @@ All notable changes to this remote are documented here. The format follows [Keep
 
 ## [Unreleased]
 
+### Changed (CI)
+
+- `github/codeql-action/upload-sarif` 4.39.6 to 4.39.7 in `ci.yml` and `release.yml` (Dependabot #14, folded in here because its OWASP check cannot read `NVD_API_KEY`).
+
+### Added
+
+- A **Commercial** link on the tenant page to `/operator/billing/tenants/:tenantId?slug=<slug>`, through the SDK's `navigate('billing-operator', …)` (Commercial spec §4.3, COM-FE-Q1). It is the one move out of this remote, so `TenantPage.tsx` is exempt from the `frontend-sdk/nav` import ban. It is hidden unless the deployment's `runtime.json` sets `flags.commercial_link` to `true` (web-shell's operator config, once its manifest lists `billing-operator`) and `billing-operator` is not on the kill switch, so there is no dead tab before then.
+
 ### Changed (contract)
 
 - Re-pinned R&G's Swagger to R&G `998d7fe` (LLD rev 2.208, sha256 `6bd4e52…`). W-8 is unchanged and `generations.contract.test.ts` passes without edits; the other changes are drafting routes, replay `200`s and `section_version_no`, none of which this remote calls.

@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, rs } from '@rstest/core'
+import { registerNavigator } from '@bcbp-solutions-fzc-llc/frontend-sdk/nav'
 import type { Tenant } from '../../src/domain/entities/tenant'
 import { problemError } from '../fixtures/problems'
 import { renderConsole } from '../fixtures/render'
@@ -119,5 +120,33 @@ describe('ownerless list', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Filters/ }))
     expect(screen.queryByLabelText('Ownerless only')).toBeNull()
     expect(screen.getByText(/Oldest first/)).toBeInTheDocument()
+  })
+})
+
+describe('Commercial link', () => {
+  const open = (platform?: Parameters<typeof renderConsole>[1] extends infer O ? (O extends { platform?: infer P } ? P : never) : never, moves: [string, string][] = []) =>
+    renderConsole('/tenants/t1/owner?slug=acme', { state: { tenant: tenant(1, { slug: 'acme' }) }, ...(platform ? { platform } : {}), before: () => registerNavigator((appId, path) => void moves.push([appId, path])) })
+
+  it('is hidden until the deployment turns it on (billing-operator may not be in the manifest yet)', async () => {
+    await open()
+    await screen.findByRole('link', { name: 'AI generation' })
+    expect(screen.queryByRole('link', { name: 'Commercial' })).toBeNull()
+  })
+
+  it('hands the tenant to the billing-operator remote through the shell, carrying the slug', async () => {
+    const moves: [string, string][] = []
+    await open({ config: { auth: { operatorRealm: 'bcbp-platform' }, flags: { commercial_link: true } } as never }, moves)
+    const link = await screen.findByRole('link', { name: 'Commercial' })
+    expect(link).toHaveAttribute('href', '/operator/billing/tenants/t1?slug=acme')
+    fireEvent.click(link)
+    expect(moves).toEqual([['billing-operator', '/operator/billing/tenants/t1?slug=acme']])
+    fireEvent.click(link, { ctrlKey: true }) // a modified click is the browser's: no shell navigation
+    expect(moves).toHaveLength(1)
+  })
+
+  it('stays hidden when the remote is on the kill switch', async () => {
+    await open({ config: { auth: { operatorRealm: 'bcbp-platform' }, flags: { commercial_link: true }, remotes: { killSwitch: ['billing-operator'] } } as never })
+    await screen.findByRole('link', { name: 'AI generation' })
+    expect(screen.queryByRole('link', { name: 'Commercial' })).toBeNull()
   })
 })

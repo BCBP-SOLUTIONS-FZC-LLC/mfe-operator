@@ -104,6 +104,7 @@
   "tenant.tab.flags": "Feature flags",
   "tenant.tab.owner": "Owner",
   "tenant.tab.generation": "AI generation",
+  "tenant.tab.commercial": "Commercial",
   "tenant.backToDirectory": "Back to the tenant directory",
   "flags.key.sso_enabled": "Single sign-on",
   "flags.key.custom_branding": "Custom branding",
